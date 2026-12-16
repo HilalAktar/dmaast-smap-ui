@@ -302,6 +302,10 @@ export default function ProductDT() {
               ))}
             </tbody>
           </table>
+          {/* Kaynak etiketi — Receipt Inspection kartiyla ayni bicim. */}
+          <p className="mt-3 font-mono text-xs text-surface-400">
+            JPB · TBL_LOTIE + TBL_Qual_Blocage — COARTI / LOT / CERTIF / DATEREC / QTE / BLOCAGE · {traceabilityData.length} of 34,861 lots shown · measured 2026-08-31
+          </p>
         </div>
         )}
 
