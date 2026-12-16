@@ -197,7 +197,8 @@ export const valueChainNodes: DigitalTwinNode[] = [
     type: 'manufacturer',
     status: 'active',
     metrics: [
-      { id: 'm1-oee', label: 'OEE', value: 87.5, unit: '%', cluster: 'delivery' },
+      // OEE (87,5) kaldirildi: Availability bacagi iki firmada da olculemiyor,
+      // OEE kurulamaz (bkz. Manufacturing DT "awaiting stream" paneli).
       { id: 'm1-throughput', label: 'Throughput', value: 1248, unit: 'units/day', cluster: 'delivery' },
     ],
   },
