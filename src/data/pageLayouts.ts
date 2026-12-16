@@ -257,7 +257,7 @@ export const PAGE_LAYOUTS: Record<PageId, PageLayoutConfig> = {
   // Buradaki 4 kalem yeni (mock) modüllerdir; önceki 12 kalem git'te (d8563fb).
   sustainability: {
     pageId: 'sustainability',
-    label: 'Sustainability',
+    label: 'Sustainability Assessment',
     items: [
       { id: 'sustainability-scorecard', title: 'Sustainability Scorecard (mock)', type: 'card' },
       { id: 'energy-carbon-trend', title: 'Energy & Carbon Trend (mock)', type: 'card' },

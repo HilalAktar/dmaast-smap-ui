@@ -102,7 +102,7 @@ export const dashboardKpis: KpiData[] = [
     cluster: 'energy',
     sparklineData: [3.0, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.4],
     definition: 'Average electrical energy consumed to produce one finished unit.',
-    dataSource: 'Sustainability DT',
+    dataSource: 'Sustainability Assessment',
     helpUrl: '/help#energy-per-unit',
   },
   {
@@ -147,7 +147,7 @@ export const dashboardKpis: KpiData[] = [
     cluster: 'energy',
     sparklineData: [180, 175, 168, 162, 155, 150, 148, 145],
     definition: 'Total greenhouse gas emissions measured in CO2 equivalent per unit produced.',
-    dataSource: 'Sustainability DT',
+    dataSource: 'Sustainability Assessment',
     helpUrl: '/help#carbon-footprint',
   },
   {

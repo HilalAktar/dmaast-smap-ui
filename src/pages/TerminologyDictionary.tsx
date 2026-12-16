@@ -19,6 +19,7 @@ import Header from '../components/layout/Header';
 import HelpPopover from '../components/shared/HelpPopover';
 import Tooltip from '../components/shared/Tooltip';
 import { useRole } from '../contexts/RoleContext';
+import { useLanguage } from '../contexts/LanguageContext';
 
 type TermCategory = 'General' | 'Technical' | 'Business' | 'Module-specific';
 type ReviewStatus = 'approved' | 'pending-review' | 'draft';
@@ -70,6 +71,7 @@ const categoryStyles: Record<TermCategory, { bg: string; text: string; border: s
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export default function TerminologyDictionary() {
+  const { t } = useLanguage();
   const { role } = useRole();
   const [terms, setTerms] = useState<Term[]>(initialTerms);
   const [searchQuery, setSearchQuery] = useState('');
@@ -227,7 +229,7 @@ export default function TerminologyDictionary() {
   return (
     <div className="min-h-screen">
       <Header
-        title="Terminology Dictionary"
+        title={t('nav.glossary')}
         subtitle="Centralized reference for all platform terms and definitions"
       />
 

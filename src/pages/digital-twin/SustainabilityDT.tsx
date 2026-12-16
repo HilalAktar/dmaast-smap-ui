@@ -92,7 +92,7 @@ export default function SustainabilityDT() {
   return (
     <div className="min-h-screen">
       <Header
-        title={tx(t, 'sust.title', 'Sustainability Digital Twin')}
+        title={t('nav.sustainability')}
         subtitle={tx(t, 'sust.subtitle', 'Mock environmental scorecard — energy, carbon, water, waste, circularity')}
       />
 

@@ -52,11 +52,11 @@ export const APP_PAGES: AppPage[] = [
   { key: 'manufacturing-sim', path: '/digital-twin/manufacturing-sim', label: 'Manufacturing Simulation', group: 'Digital Twins', layoutId: 'manufacturing-sim' },
 
   { key: 'mo-dss', path: '/decision-support/mo-dss', label: 'MO-DSS', group: 'Decision Support', layoutId: 'mo-dss' },
-  { key: 'sustainability', path: '/sustainability', label: 'Sustainability', group: 'Decision Support', layoutId: 'sustainability' },
+  { key: 'sustainability', path: '/sustainability', label: 'Sustainability Assessment', group: 'Decision Support', layoutId: 'sustainability' },
   { key: 'knowledge-graph', path: '/knowledge-graph', label: 'Decision Knowledge Graph', group: 'Decision Support' },
 
   { key: 'alerts', path: '/alerts', label: 'Alert Center', group: 'Support' },
-  { key: 'terminology', path: '/terminology', label: 'Terminology Dictionary', group: 'Support' },
+  { key: 'terminology', path: '/terminology', label: 'Glossary', group: 'Support' },
   { key: 'help', path: '/help', label: 'Help & Training', group: 'Support' },
 ];
 
