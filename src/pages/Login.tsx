@@ -95,6 +95,8 @@ export default function Login() {
               <p className="mt-2 font-medium text-surface-700">JPB use case</p>
               <p className="font-mono">jpb.manager · jpb.engineer · jpb.operator — demo1234</p>
               <p className="font-mono">jpb.admin — admin1234</p>
+              <p className="mt-2 font-medium text-surface-700">Both use cases (super admin)</p>
+              <p className="font-mono">smap.superadmin — super1234</p>
             </div>
           )}
         </form>
