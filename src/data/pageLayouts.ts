@@ -253,7 +253,7 @@ export const PAGE_LAYOUTS: Record<PageId, PageLayoutConfig> = {
   // Kayıt silinmedi, boşaltıldı: sayfa var, kalemi yok. Önceki 12 kalem git'te (d8563fb).
   sustainability: {
     pageId: 'sustainability',
-    label: 'Sustainability',
+    label: 'Sustainability Assessment',
     items: [],
     roleDefaults: {
       manager: [],

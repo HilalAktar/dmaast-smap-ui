@@ -229,7 +229,7 @@ export default function TerminologyDictionary() {
   return (
     <div className="min-h-screen">
       <Header
-        title="Terminology Dictionary"
+        title={t('nav.glossary')}
         subtitle="Centralized reference for all platform terms and definitions"
       />
 
