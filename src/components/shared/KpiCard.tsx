@@ -116,10 +116,13 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
     lg: 'p-5',
   };
 
+  // Sabit yukseklik DEGIL, en az yukseklik: iki satira inen baslik
+  // ("Production Throughput", "End-to-End Lead Time") degerin uzerine
+  // binmesin, kart uzasin. Ayni satirdaki kartlar grid ile esit boy kalir.
   const cardHeight = {
-    sm: 'h-32',
-    md: 'h-36',
-    lg: 'h-40',
+    sm: 'min-h-32',
+    md: 'min-h-36',
+    lg: 'min-h-40',
   };
 
   return (
