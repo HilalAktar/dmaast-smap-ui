@@ -52,6 +52,8 @@ const MODULE_KEYS: Record<string, MessageKey> = {
   Glossary: 'nav.glossary',
   'Help & Training': 'nav.helpTraining',
   'Digital Twin': 'module.digitalTwin',
+  Platform: 'module.platform',
+  Simulation: 'module.simulation',
 };
 
 export function tKpiLabel({ tData }: T, kpi: Pick<KpiData, 'id' | 'label'>): string {

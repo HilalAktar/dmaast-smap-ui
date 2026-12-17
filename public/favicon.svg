@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- DMaaST logosundaki kup, harfsiz: 16 px sekmede harfler okunmuyor.
+       Tam altigen zemin, yuzler arasinda ince acik cizgi kalmasini onler. -->
+  <polygon fill="#582874" points="32,0 63.48,12.91 63.48,51.09 32,64 0.52,51.09 0.52,12.91"/>
+  <polygon fill="#38ae6a" points="32,26.02 63.48,12.91 63.48,51.09 32,64"/>
+  <polygon fill="#0e528b" points="32,0 63.48,12.91 32,26.02 0.52,12.91"/>
+</svg>

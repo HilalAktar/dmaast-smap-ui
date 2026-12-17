@@ -19,6 +19,7 @@ import {
   FileWarning,
   User,
   Building2,
+  ExternalLink,
 } from 'lucide-react';
 import Header from '../components/layout/Header';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -73,6 +74,9 @@ const troubleshootingEntries: TroubleshootingEntry[] = [
   { id: 't6', steps: ['help.ts.t6.s1', 'help.ts.t6.s2', 'help.ts.t6.s3', 'help.ts.t6.s4'], contactId: 'c5', icon: XCircle },
 ];
 
+/** Projenin resmi tanitim sitesi */
+const PROJECT_WEBSITE = 'https://dmaast.eu/';
+
 const faqIds = ['1', '2', '3', '4'] as const;
 
 const tabs = ['resources', 'faq', 'troubleshooting', 'contact'] as const;
@@ -107,6 +111,7 @@ export default function HelpCenter() {
   };
 
   const filteredResources = resources.filter((r) => matches(`help.res.${r.id}.title`, `help.res.${r.id}.desc`));
+  const showProjectCard = matches('help.project.title', 'help.project.desc', 'help.project.visit');
   const filteredFaqs = faqIds.filter((id) => matches(`help.faq.${id}.q`, `help.faq.${id}.a`));
   const filteredContacts = supportContacts.filter((c) => c.visibleTo.includes(role));
   const filteredTroubleshooting = troubleshootingEntries.filter((e) =>
@@ -159,9 +164,30 @@ export default function HelpCenter() {
           ))}
         </div>
 
-        {activeTab === 'resources' && filteredResources.length === 0 && noResults}
+        {activeTab === 'resources' && filteredResources.length === 0 && !showProjectCard && noResults}
         {activeTab === 'faq' && filteredFaqs.length === 0 && noResults}
         {activeTab === 'troubleshooting' && filteredTroubleshooting.length === 0 && noResults}
+
+        {activeTab === 'resources' && showProjectCard && (
+          <section className="bg-white rounded-xl shadow-card p-5 lg:p-6 flex flex-col sm:flex-row sm:items-center gap-5 border-l-4 border-primary-500">
+            <img src="/dmaast_logo.png" alt="" className="w-16 h-16 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-medium text-primary-600">{t('help.project.badge')}</span>
+              <h3 className="text-lg font-semibold text-surface-900 mt-0.5">{t('help.project.title')}</h3>
+              <p className="text-sm text-surface-600 mt-1 max-w-3xl">{t('help.project.desc')}</p>
+            </div>
+            <a
+              href={PROJECT_WEBSITE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors flex-shrink-0"
+            >
+              {t('help.project.visit')}
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              <span className="sr-only"> {t('help.newTab')}</span>
+            </a>
+          </section>
+        )}
 
         {activeTab === 'resources' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -5,6 +5,7 @@ import { operationsMessages, dataMessages } from './messages/operations';
 import { adminMessages } from './messages/admin';
 import { helpMessages } from './messages/help';
 import { glossaryMessages } from './messages/glossary';
+import { glossaryTermMessages } from './messages/glossaryTerms';
 
 const messages = {
   ...shellMessages,
@@ -13,6 +14,7 @@ const messages = {
   ...adminMessages,
   ...helpMessages,
   ...glossaryMessages,
+  ...glossaryTermMessages,
 };
 
 /** Sozlukteki anahtarlar — yanlis yazilan anahtar derleme hatasi verir. */

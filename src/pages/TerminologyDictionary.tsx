@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   BookOpen,
@@ -18,14 +18,19 @@ import {
 import Header from '../components/layout/Header';
 import HelpPopover from '../components/shared/HelpPopover';
 import Tooltip from '../components/shared/Tooltip';
+import { useAccessibility } from '../contexts/AccessibilityContext';
+import { useCompany } from '../contexts/CompanyContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useRole } from '../contexts/RoleContext';
+import { getCompanyTerms, type GlossaryTerm, type ReviewStatus, type TermCategory } from '../data/glossary';
 import { tModule } from '../i18n/dataLabels';
+import { getTranslator } from '../i18n/translate';
 import type { Language } from '../i18n/languages';
 
-type TermCategory = 'General' | 'Technical' | 'Business' | 'Module-specific';
-type ReviewStatus = 'approved' | 'pending-review' | 'draft';
-
+/**
+ * Ekrandaki terim. Hazir terimlerin adi ve tanimi secili dilden cozulur; kullanicinin
+ * ekledigi ya da duzenledigi terim yazildigi gibi kalir.
+ */
 interface Term {
   id: string;
   name: string;
@@ -35,9 +40,19 @@ interface Term {
   lastUpdated: string;
   reviewStatus: ReviewStatus;
   lastReviewedBy?: string;
+  source?: string;
+  related: string[];
+  /** Ingilizce adi farkliysa: ortaklar ayni terimde bulusabilsin (HCD-107) */
+  englishName?: string;
 }
 
-type StoredTerm = Omit<Term, 'name' | 'definition'> & { name?: string; definition?: string };
+type TermForm = Pick<Term, 'name' | 'definition' | 'category' | 'relatedModule'>;
+
+type StoredTerm = Omit<Term, 'name' | 'definition' | 'englishName'> &
+  Partial<Pick<GlossaryTerm, 'nameKey' | 'defKey'>> & { name?: string; definition?: string };
+
+/** Menu icin konan yumusak tireler aramayi ve siralamayi bozar */
+const plain = (text: string) => text.replace(/\u00AD/g, '');
 
 const reviewStatusConfig: Record<ReviewStatus, { text: string; icon: React.ElementType }> = {
   'approved': { text: 'text-green-700', icon: CheckCircle },
@@ -46,24 +61,6 @@ const reviewStatusConfig: Record<ReviewStatus, { text: string; icon: React.Eleme
 };
 
 const reviewStatuses = Object.keys(reviewStatusConfig) as ReviewStatus[];
-
-const seedTerms: Omit<Term, 'name' | 'definition'>[] = [
-  { id: 't-01', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-10', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-02', category: 'General', relatedModule: 'Alert Center', lastUpdated: '2025-11-28', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-03', category: 'Business', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-05', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-04', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-12', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-05', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-01', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-06', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-08', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-07', category: 'Technical', relatedModule: 'Decision Support', lastUpdated: '2025-11-30', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-08', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-03', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-09', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-12-06', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-10', category: 'Technical', relatedModule: 'Sustainability Assessment', lastUpdated: '2025-11-25', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-11', category: 'Technical', relatedModule: 'Sustainability Assessment', lastUpdated: '2025-12-02', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-12', category: 'Technical', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-09', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-13', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-11-20', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-14', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-11', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-15', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-07', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-];
 
 const categories: TermCategory[] = ['General', 'Technical', 'Business', 'Module-specific'];
 
@@ -104,37 +101,50 @@ function indexLetter(name: string, language: Language, locale: string): string {
 export default function TerminologyDictionary() {
   const tr = useLanguage();
   const { t, tData, tCount, language, locale } = tr;
+  const { company } = useCompany();
+  const { settings: a11y } = useAccessibility();
   const { role } = useRole();
-  // Kayitta yalnizca kullanicinin yazdigi metin durur. Hazir terimlerin adi ve tanimi
-  // secili dilden cozulur; duzenlenen terim yazildigi gibi kalir.
-  const [stored, setTerms] = useState<StoredTerm[]>(seedTerms);
-  const terms = useMemo<Term[]>(
-    () =>
-      stored.map((term) => ({
+  const [stored, setTerms] = useState<StoredTerm[]>(() => getCompanyTerms(company));
+  const terms = useMemo<Term[]>(() => {
+    const english = getTranslator('en');
+    return stored.map(({ nameKey, defKey, ...term }) => {
+      const name = term.name ?? (nameKey ? plain(t(nameKey)) : term.id);
+      const englishName = !term.name && nameKey ? plain(english.t(nameKey)) : undefined;
+      return {
         ...term,
-        name: term.name ?? tData(`gloss.${term.id}.name`, term.id),
-        definition: term.definition ?? tData(`gloss.${term.id}.def`, ''),
+        name,
+        definition: term.definition ?? (defKey ? t(defKey) : ''),
         relatedModule: tModule({ tData }, term.relatedModule),
-      })),
-    [stored, tData],
+        englishName: englishName === name ? undefined : englishName,
+      };
+    });
+  }, [stored, t, tData]);
+  const termNames = useMemo(() => new Map(terms.map((term) => [term.id, term.name])), [terms]);
+  const modules = useMemo(
+    () => [...new Set(terms.map((term) => term.relatedModule).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale)),
+    [terms, locale],
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TermCategory | 'All'>('All');
   const [selectedReviewStatus, setSelectedReviewStatus] = useState<ReviewStatus | 'All'>('All');
+  const [selectedModule, setSelectedModule] = useState('All');
   const [sortAsc, setSortAsc] = useState(true);
+  /** "Ayrica bakin" ile gidilen terim: gorunume kaydirilir ve kisa sure vurgulanir */
+  const [focusedTerm, setFocusedTerm] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingTermId, setEditingTermId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<Omit<Term, 'id' | 'lastUpdated' | 'reviewStatus' | 'lastReviewedBy'>>({
+  const [editForm, setEditForm] = useState<TermForm>({
     name: '', definition: '', category: 'General', relatedModule: '',
   });
-  const [newTerm, setNewTerm] = useState<Omit<Term, 'id' | 'lastUpdated' | 'reviewStatus' | 'lastReviewedBy'>>({
+  const [newTerm, setNewTerm] = useState<TermForm>({
     name: '',
     definition: '',
     category: 'General',
     relatedModule: '',
   });
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+
+  const scrollBehavior: ScrollBehavior = a11y.reducedMotion ? 'auto' : 'smooth';
 
   const canManageTerms = role === 'admin' || role === 'superuser';
 
@@ -162,32 +172,61 @@ export default function TerminologyDictionary() {
       .filter((term) => {
         const matchesSearch =
           term.name.toLocaleLowerCase(locale).includes(query) ||
+          (term.englishName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
           term.definition.toLocaleLowerCase(locale).includes(query) ||
           term.relatedModule.toLocaleLowerCase(locale).includes(query);
         const matchesCategory =
           selectedCategory === 'All' || term.category === selectedCategory;
         const matchesReview =
           selectedReviewStatus === 'All' || term.reviewStatus === selectedReviewStatus;
-        return matchesSearch && matchesCategory && matchesReview;
+        const matchesModule = selectedModule === 'All' || term.relatedModule === selectedModule;
+        return matchesSearch && matchesCategory && matchesReview && matchesModule;
       })
       .sort((a, b) =>
         sortAsc
           ? a.name.localeCompare(b.name, locale)
           : b.name.localeCompare(a.name, locale)
       );
-  }, [terms, searchQuery, selectedCategory, selectedReviewStatus, sortAsc, locale]);
+  }, [terms, searchQuery, selectedCategory, selectedReviewStatus, selectedModule, sortAsc, locale]);
 
   const availableLetters = useMemo(
     () => new Set(filteredTerms.map((term) => indexLetter(term.name, language, locale))),
     [filteredTerms, language, locale],
   );
 
+  // Alfabede olmayan harfle baslayan terimler de (tr: WCAG, de: Ø) dizinden acilabilsin
+  const indexLetters = useMemo(
+    () =>
+      [...new Set([...(ALPHABETS[language] ?? DEFAULT_ALPHABET), ...availableLetters])].sort((a, b) =>
+        a.localeCompare(b, locale),
+      ),
+    [availableLetters, language, locale],
+  );
+
   const handleScrollToLetter = (letter: string) => {
     const target = document.getElementById(`term-letter-${letter}`);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
     }
   };
+
+  const handleOpenRelated = (id: string) => {
+    // Hedef terim suzgec disinda kalmis olabilir
+    setSearchQuery('');
+    setSelectedCategory('All');
+    setSelectedReviewStatus('All');
+    setSelectedModule('All');
+    setFocusedTerm(id);
+  };
+
+  useEffect(() => {
+    if (!focusedTerm) return;
+    const card = document.getElementById(`term-${focusedTerm}`);
+    card?.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
+    card?.focus({ preventScroll: true });
+    const timer = window.setTimeout(() => setFocusedTerm(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [focusedTerm, scrollBehavior]);
 
   const handleAddTerm = () => {
     if (!newTerm.name.trim() || !newTerm.definition.trim()) return;
@@ -207,6 +246,7 @@ export default function TerminologyDictionary() {
       relatedModule: newTerm.relatedModule.trim(),
       lastUpdated: new Date().toISOString().split('T')[0],
       reviewStatus: 'pending-review',
+      related: [],
     };
 
     setTerms((prev) => [...prev, term]);
@@ -242,6 +282,8 @@ export default function TerminologyDictionary() {
       term.id === editingTermId
         ? {
             ...term,
+            // Duzenlenen metin belgedeki tanim olmaktan cikar
+            source: undefined,
             name: editForm.name.trim(),
             definition: editForm.definition.trim(),
             category: editForm.category,
@@ -316,7 +358,7 @@ export default function TerminologyDictionary() {
           <div className="hidden lg:block w-14 flex-shrink-0">
             <div className="sticky top-6 bg-white rounded-xl shadow-card py-2">
               <nav aria-label={t('gloss.index')}>
-                {[...(ALPHABETS[language] ?? DEFAULT_ALPHABET)].map((letter) => {
+                {indexLetters.map((letter) => {
                   const isAvailable = availableLetters.has(letter);
                   return (
                     <button
@@ -340,8 +382,9 @@ export default function TerminologyDictionary() {
 
           <div className="flex-1 min-w-0 space-y-4">
             <div className="bg-white rounded-xl shadow-card p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <div className="relative flex-1">
+              {/* Suzgecler aramanin yanina sigmazsa (buyuk yazi, Terim Ekle dugmesi) alt satira iner */}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 basis-72 min-w-0">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
                   <input
                     type="text"
@@ -368,6 +411,18 @@ export default function TerminologyDictionary() {
                       <option key={cat} value={cat}>
                         {t(`gloss.cat.${cat}`)}
                       </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={selectedModule}
+                    onChange={(e) => setSelectedModule(e.target.value)}
+                    className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    aria-label={t('gloss.filterModule')}
+                  >
+                    <option value="All">{t('gloss.allModules')}</option>
+                    {modules.map((module) => (
+                      <option key={module} value={module}>{module}</option>
                     ))}
                   </select>
 
@@ -525,7 +580,7 @@ export default function TerminologyDictionary() {
               </div>
             )}
 
-            <div ref={gridRef}>
+            <div>
               {filteredTerms.length === 0 ? (
                 <div className="bg-white rounded-xl shadow-card p-12 text-center">
                   <div className="w-16 h-16 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -633,12 +688,23 @@ export default function TerminologyDictionary() {
                         return (
                           <div
                             key={term.id}
-                            className="bg-white rounded-xl shadow-card p-5 hover:shadow-lg transition-shadow border border-surface-100"
+                            id={`term-${term.id}`}
+                            tabIndex={-1}
+                            className={`bg-white rounded-xl shadow-card p-5 hover:shadow-lg transition-shadow border flex flex-col focus:outline-none ${
+                              focusedTerm === term.id ? 'border-primary-500 ring-2 ring-primary-500' : 'border-surface-100'
+                            }`}
                           >
                             <div className="flex items-start justify-between gap-2 mb-2">
-                              <h4 className="text-base font-semibold text-surface-900 leading-snug">
-                                {term.name}
-                              </h4>
+                              <div className="min-w-0">
+                                <h4 className="text-base font-semibold text-surface-900 leading-snug">
+                                  {term.name}
+                                </h4>
+                                {term.englishName && (
+                                  <p className="text-xs text-surface-500 mt-0.5">
+                                    {t('gloss.english', { name: term.englishName })}
+                                  </p>
+                                )}
+                              </div>
                               <div className="flex items-center gap-1.5 flex-shrink-0">
                                 {canManageTerms && (
                                   <Tooltip content={t('gloss.edit')}>
@@ -676,11 +742,30 @@ export default function TerminologyDictionary() {
                               {term.definition}
                             </p>
 
-                            <div className="flex items-center justify-between pt-3 border-t border-surface-100">
+                            {term.related.some((id) => termNames.has(id)) && (
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-4 text-xs">
+                                <span className="text-surface-500">{t('gloss.related')}</span>
+                                {term.related.filter((id) => termNames.has(id)).map((id) => (
+                                  <button
+                                    key={id}
+                                    type="button"
+                                    onClick={() => handleOpenRelated(id)}
+                                    className="btn-inline text-left font-medium text-primary-600 hover:text-primary-700 hover:underline"
+                                  >
+                                    {termNames.get(id)}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-auto pt-3 border-t border-surface-100">
                               <div className="flex items-center gap-1.5 text-xs text-surface-500">
                                 <Layers className="w-3.5 h-3.5" />
                                 <span>{term.relatedModule}</span>
                               </div>
+                              {term.source && (
+                                <span className="text-xs text-surface-500">{t('common.sourceOf', { source: term.source })}</span>
+                              )}
                               <div className="flex items-center gap-1.5 text-xs text-surface-400">
                                 <Calendar className="w-3.5 h-3.5" />
                                 <span>{term.lastUpdated}</span>
