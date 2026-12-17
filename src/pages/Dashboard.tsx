@@ -14,6 +14,7 @@ import {
 import { Activity, TrendingUp, AlertTriangle, Clock } from 'lucide-react';
 import Header from '../components/layout/Header';
 import FilterBar from '../components/shared/FilterBar';
+import CardGrid, { SplitGrid } from '../components/shared/CardGrid';
 import KpiCard from '../components/shared/KpiCard';
 import AlertCard from '../components/shared/AlertCard';
 import { TaskListWidget } from '../components/shared/HITLValidation';
@@ -149,9 +150,9 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-3 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.quickStats')}</h3>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={quickStats.length} variant="compact">
               {quickStats.map((stat) => (
-                <div key={stat.label} className={`${stat.bg} rounded-xl p-3 lg:p-4 flex items-center gap-3 lg:gap-4`}>
+                <div key={stat.label} className={`${stat.bg} rounded-xl p-3 lg:p-4 flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3 lg:gap-4`}>
                   <div className="p-2 lg:p-3 rounded-lg bg-white shadow-sm">
                     <stat.icon className={`w-5 h-5 lg:w-6 lg:h-6 ${stat.color}`} />
                   </div>
@@ -161,7 +162,7 @@ export default function Dashboard() {
                   </div>
                 </div>
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
@@ -171,21 +172,21 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-3 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.primaryKpis')}</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={isLite ? 4 : Math.max(4, primaryKpis.length)}>
               {primaryKpis.slice(0, isLite ? 4 : primaryKpis.length).map((kpi) => (
                 <KpiCard key={kpi.id} kpi={kpi} />
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
       case 'production-trend':
         return (
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden">
+          <div className="min-w-0 bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden">
             <div className="flex items-center justify-between mb-4 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.productionTrend')}</h3>
             </div>
-            <div className="h-64 lg:h-72 overflow-hidden">
+            <div className="h-64 lg:h-72 2xl:h-96 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendData} margin={{ top: 10, right: 24, bottom: 5, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -241,11 +242,11 @@ export default function Dashboard() {
 
       case 'alerts':
         return (
-          <div className="bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden flex flex-col max-h-96">
+          <div className="bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden flex flex-col lg:max-h-96 2xl:max-h-[32rem]">
             <div className="flex items-center justify-between mb-4 flex-shrink-0 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.alerts')}</h3>
               <div className="flex items-center gap-2">
-                <Link to="/alerts" className="text-sm text-primary-600 hover:text-primary-700">
+                <Link to="/alerts" className="py-1 text-sm text-primary-600 hover:text-primary-700">
                   {t('common.viewAll')}
                 </Link>
               </div>
@@ -273,11 +274,11 @@ export default function Dashboard() {
             <div className="flex items-center justify-between mb-3 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.secondaryKpis')}</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={Math.max(4, secondaryKpis.length)}>
               {secondaryKpis.map((kpi) => (
                 <KpiCard key={kpi.id} kpi={kpi} />
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
@@ -314,24 +315,24 @@ export default function Dashboard() {
 
           if (isFirstLarge && !isSecondLarge) {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`}>
                 {renderWidget(widget.id)}
                 {renderWidget(nextWidget.id)}
-              </div>
+              </SplitGrid>
             );
           } else if (!isFirstLarge && isSecondLarge) {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`}>
                 {renderWidget(nextWidget.id)}
                 {renderWidget(widget.id)}
-              </div>
+              </SplitGrid>
             );
           } else {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`} even>
                 {renderWidget(widget.id)}
                 {renderWidget(nextWidget.id)}
-              </div>
+              </SplitGrid>
             );
           }
           i += 2;

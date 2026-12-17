@@ -129,7 +129,7 @@ export default function HelpCenter() {
       <Header title={t('nav.helpTraining')} subtitle={t('help.subtitle')} />
 
       <div className="p-4 lg:p-6 space-y-6">
-        <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-6 lg:p-8 text-white">
+        <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-5 sm:p-6 lg:p-8 text-white">
           <h2 className="text-2xl font-bold mb-2">{t('help.heroTitle')}</h2>
           <p className="text-primary-100 mb-6">
             {t('help.heroBody')}
@@ -190,7 +190,7 @@ export default function HelpCenter() {
         )}
 
         {activeTab === 'resources' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="card-grid-auto">
             {filteredResources.map(resource => {
               const config = typeConfig[resource.type];
               const Icon = config.icon;
@@ -215,7 +215,7 @@ export default function HelpCenter() {
                     {resource.type === 'video' ? (
                       <a
                         href={resource.url}
-                        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+                        className="flex items-center gap-2 py-1 text-sm text-primary-600 hover:text-primary-700"
                       >
                         <Play className="w-4 h-4" />
                         {t('help.watchVideo')}
@@ -223,7 +223,7 @@ export default function HelpCenter() {
                     ) : (
                       <a
                         href={resource.url}
-                        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+                        className="flex items-center gap-2 py-1 text-sm text-primary-600 hover:text-primary-700"
                       >
                         <Download className="w-4 h-4" />
                         {t('help.downloadPdf')}
@@ -300,7 +300,7 @@ export default function HelpCenter() {
                       />
                     </button>
                     {expandedTroubleshooting === entry.id && (
-                      <div className="mt-4 ml-11 space-y-4">
+                      <div className="mt-4 sm:ml-11 space-y-4">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wide text-surface-500 mb-1">
                             {t('help.ts.cause')}
@@ -345,7 +345,7 @@ export default function HelpCenter() {
                 {t('help.contact.body', { role: t(`role.${role}`) })}
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="card-grid-auto">
                 {filteredContacts.map(contact => (
                   <div
                     key={contact.id}
@@ -373,14 +373,14 @@ export default function HelpCenter() {
                     <div className="border-t border-surface-100 pt-3 space-y-1.5">
                       <a
                         href={`mailto:${contact.email}`}
-                        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+                        className="flex items-center gap-2 py-1 text-sm text-primary-600 hover:text-primary-700"
                       >
                         <Mail className="w-4 h-4 shrink-0" />
                         <span className="truncate">{contact.email}</span>
                       </a>
                       <a
                         href={`tel:${contact.phone}`}
-                        className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+                        className="flex items-center gap-2 py-1 text-sm text-primary-600 hover:text-primary-700"
                       >
                         <Phone className="w-4 h-4 shrink-0" />
                         {contact.phone}

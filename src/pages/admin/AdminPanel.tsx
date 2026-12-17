@@ -98,8 +98,8 @@ export default function AdminPanel() {
     <div className="min-h-screen bg-surface-50">
       {/* Ust bar */}
       <header className="border-b border-surface-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4">
+          <div className="flex flex-wrap items-center gap-3">
             <img src="/dmaast_logo.png" alt="SMAP" className="h-9 w-9" />
             <div>
               <h1 className="font-semibold text-surface-900">SMAP Admin</h1>
@@ -109,7 +109,7 @@ export default function AdminPanel() {
             </div>
             {isSuper ? (
               /* Super admin: hangi firmanin ayarlarina bakildigi secilir */
-              <label className="ml-2 flex items-center gap-2">
+              <label className="sm:ml-2 flex items-center gap-2">
                 <span className="text-xs font-medium text-surface-500">{t('admin.useCase')}</span>
                 <select
                   value={company}
@@ -161,7 +161,7 @@ export default function AdminPanel() {
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-6xl gap-1 px-6">
+        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
           <TabButton active={tab === 'users'} onClick={() => setTab('users')} icon={<Users className="h-4 w-4" />}>
             {t('adminTour.step1.title')}
           </TabButton>
@@ -171,7 +171,7 @@ export default function AdminPanel() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
         <div className="mb-6 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
@@ -223,7 +223,7 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+      className={`flex flex-shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
         active
           ? 'border-primary-500 text-primary-600'
           : 'border-transparent text-surface-500 hover:text-surface-800'
@@ -307,23 +307,23 @@ function UsersTab({
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-surface-500">
           {t('admin.accounts', { n: visibleUsers.length })}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-surface-200 bg-white">
-          <table className="w-full text-sm">
+        <div className="table-box table-box-wide overflow-x-auto rounded-xl border border-surface-200 bg-white">
+          <table className="table-cards w-full text-sm">
             <thead className="bg-surface-50 text-left text-xs uppercase tracking-wide text-surface-500">
               <tr>
-                <th className="px-4 py-2.5 font-medium">{t('login.username')}</th>
-                {isSuper && <th className="px-4 py-2.5 font-medium">{t('admin.company')}</th>}
-                <th className="px-4 py-2.5 font-medium">{t('admin.displayName')}</th>
-                <th className="px-4 py-2.5 font-medium">{t('login.password')}</th>
-                <th className="px-4 py-2.5 font-medium">{t('admin.role')}</th>
-                <th className="px-4 py-2.5 font-medium">{t('header.admin')}</th>
-                <th className="px-4 py-2.5" />
+                <th className="px-3 lg:px-4 py-2.5 font-medium">{t('login.username')}</th>
+                {isSuper && <th className="px-3 lg:px-4 py-2.5 font-medium">{t('admin.company')}</th>}
+                <th className="px-3 lg:px-4 py-2.5 font-medium">{t('admin.displayName')}</th>
+                <th className="px-3 lg:px-4 py-2.5 font-medium">{t('login.password')}</th>
+                <th className="px-3 lg:px-4 py-2.5 font-medium">{t('admin.role')}</th>
+                <th className="px-3 lg:px-4 py-2.5 font-medium">{t('header.admin')}</th>
+                <th className="px-3 lg:px-4 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-200">
               {visibleUsers.map((u) => (
                 <tr key={u.username}>
-                  <td className="px-4 py-2.5 font-mono text-surface-900">
+                  <td className="px-3 lg:px-4 py-2.5 font-mono text-surface-900">
                     {u.username}
                     {u.scope === 'global' && (
                       <span className="ml-2 rounded border border-primary-200 bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary-700">
@@ -332,7 +332,7 @@ function UsersTab({
                     )}
                   </td>
                   {isSuper && (
-                    <td className="px-4 py-2.5">
+                    <td data-label={t('admin.company')} className="px-3 lg:px-4 py-2.5">
                       <span
                         className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${COMPANIES[u.company].accent}`}
                       >
@@ -340,23 +340,23 @@ function UsersTab({
                       </span>
                     </td>
                   )}
-                  <td className="px-4 py-2.5">
+                  <td data-label={t('admin.displayName')} className="px-3 lg:px-4 py-2.5">
                     <input
                       value={u.displayName}
                       onChange={(e) => onUpdate(u.username, { displayName: e.target.value })}
                       aria-label={`${t('admin.displayName')}: ${u.username}`}
-                      className="w-full min-w-[9rem] rounded border border-transparent bg-transparent px-2 py-1 hover:border-surface-300 focus:border-primary-500 focus:outline-none"
+                      className="cell-input w-full min-w-[9rem] rounded border border-transparent bg-transparent px-2 py-1 hover:border-surface-300 focus:border-primary-500 focus:outline-none"
                     />
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td data-label={t('login.password')} className="px-3 lg:px-4 py-2.5">
                     <input
                       value={u.password}
                       onChange={(e) => onUpdate(u.username, { password: e.target.value })}
                       aria-label={`${t('login.password')}: ${u.username}`}
-                      className="w-32 rounded border border-transparent bg-transparent px-2 py-1 font-mono hover:border-surface-300 focus:border-primary-500 focus:outline-none"
+                      className="cell-input w-32 rounded border border-transparent bg-transparent px-2 py-1 font-mono hover:border-surface-300 focus:border-primary-500 focus:outline-none"
                     />
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td data-label={t('admin.role')} className="px-3 lg:px-4 py-2.5">
                     <select
                       value={u.role}
                       onChange={(e) => onUpdate(u.username, { role: e.target.value as UserRole })}
@@ -370,27 +370,30 @@ function UsersTab({
                       ))}
                     </select>
                   </td>
-                  <td className="px-4 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={u.isAdmin}
-                      onChange={(e) => onUpdate(u.username, { isAdmin: e.target.checked })}
-                      aria-label={`${t('admin.adminAccess')}: ${u.username}`}
-                      className="h-4 w-4 accent-primary-500"
-                    />
+                  <td data-label={t('header.admin')} className="px-3 lg:px-4 py-2.5">
+                    {/* label: parmakla isabet icin kutudan genis alan */}
+                    <label className="-m-2 inline-flex cursor-pointer p-2">
+                      <input
+                        type="checkbox"
+                        checked={u.isAdmin}
+                        onChange={(e) => onUpdate(u.username, { isAdmin: e.target.checked })}
+                        aria-label={`${t('admin.adminAccess')}: ${u.username}`}
+                        className="h-4 w-4 accent-primary-500"
+                      />
+                    </label>
                   </td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-3 lg:px-4 py-2.5 text-right">
                     <button
                       disabled={deleteBlockReason(u) !== null}
                       onClick={() => onDelete(u.username)}
                       title={t(deleteBlockReason(u) ?? 'admin.deleteUser')}
                       aria-label={`${t('admin.deleteUser')}: ${u.username}`}
-                      className="rounded p-1.5 text-surface-400 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-surface-400"
+                      className="rounded p-2 text-surface-400 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-surface-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                     {deleteBlockReason(u) && (
-                      <p className="mt-1 ml-auto max-w-[16rem] text-right text-[10px] leading-tight text-surface-400">
+                      <p className="mt-1 ml-auto max-w-[10rem] lg:max-w-[16rem] text-right text-[10px] leading-tight text-surface-400">
                         {t(deleteBlockReason(u)!)}
                       </p>
                     )}
@@ -548,7 +551,7 @@ function LayoutTab({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-surface-700">{t('admin.configureRole')}</span>
           <select
             value={role}
@@ -615,11 +618,11 @@ function LayoutTab({
                       <p className="mb-2 text-xs font-medium text-surface-500">
                         {t('admin.cardsAndKpis', { selected: selectedCards.length, total: layoutItems.length })}
                       </p>
-                      <div className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                         {layoutItems.map((item) => (
                           <label
                             key={item.id}
-                            className="flex cursor-pointer items-center gap-2 text-sm text-surface-700"
+                            className="flex cursor-pointer items-center gap-2 py-1 text-sm text-surface-700"
                           >
                             <input
                               type="checkbox"

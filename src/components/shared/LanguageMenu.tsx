@@ -36,14 +36,14 @@ export default function LanguageMenu() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 text-sm text-surface-700 border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors whitespace-nowrap"
+        className="flex items-center gap-2 p-2.5 sm:px-3 sm:py-2 text-sm text-surface-700 border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors whitespace-nowrap"
         aria-label={`${t('header.language')}: ${current.label}`}
         aria-expanded={isOpen}
         title={t('header.language')}
       >
         <Globe2 className="w-4 h-4 text-surface-500" />
         <span className="hidden sm:inline">{current.label}</span>
-        <ChevronDown className="w-4 h-4 text-surface-400" />
+        <ChevronDown className="hidden sm:block w-4 h-4 text-surface-400" />
       </button>
 
       {isOpen && (

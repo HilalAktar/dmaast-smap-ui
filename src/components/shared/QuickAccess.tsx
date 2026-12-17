@@ -173,9 +173,9 @@ export default function QuickAccess() {
   }, []);
 
   return (
-    <div ref={menuRef} className="fixed bottom-6 right-6 z-40">
+    <div ref={menuRef} className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30">
       {isOpen && (
-        <div className="absolute bottom-16 right-0 w-64 bg-white rounded-xl shadow-lg border border-surface-200 py-2 animate-fade-in max-h-[70vh] overflow-y-auto">
+        <div className="absolute bottom-16 right-0 w-64 bg-white rounded-xl shadow-lg border border-surface-200 py-2 animate-fade-in max-h-[70vh] supports-[height:100dvh]:max-h-[70dvh] overflow-y-auto overscroll-contain">
           {bookmarks.length > 0 && (
             <>
               <div className="px-4 py-1.5 text-xs font-semibold text-surface-400 uppercase tracking-wide">
@@ -194,7 +194,7 @@ export default function QuickAccess() {
                   <span className="flex-1 min-w-0 break-words">{pageName(bookmark)}</span>
                   <button
                     onClick={(e) => removeBookmark(bookmark.id, e)}
-                    className="btn-inline opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-0.5 rounded hover:bg-surface-200"
+                    className="btn-inline opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity p-0.5 rounded hover:bg-surface-200"
                     aria-label={t('quick.removeBookmark', { name: pageName(bookmark) })}
                   >
                     <X className="w-3.5 h-3.5 text-surface-400" />
@@ -259,7 +259,7 @@ export default function QuickAccess() {
       >
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 ${
+          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 ${
             isOpen
               ? 'bg-ink-700 text-white rotate-45'
               : 'bg-primary-500 text-white hover:bg-primary-600'

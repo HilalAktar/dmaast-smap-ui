@@ -36,9 +36,9 @@ export default function AlertCard({ alert, onAcknowledge, compact = false }: Ale
           </div>
 
           <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-            <div className="flex items-start justify-between gap-2 flex-shrink-0">
+            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5 flex-shrink-0">
               <h4
-                className={`font-medium text-sm ${config.text}`}
+                className={`min-w-0 flex-1 basis-32 font-medium text-sm ${config.text}`}
                 title={title}
               >
                 {title}

@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // hover: yalnizca fare varken; dokunmatikte dokunulan dugme boyali kaliyordu
+  future: { hoverOnlyWhenSupported: true },
   // Koyu tema <html class="dark"> ile acilir (AccessibilityContext, src/theme/theme.ts).
   darkMode: 'class',
   theme: {

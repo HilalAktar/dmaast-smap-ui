@@ -33,7 +33,7 @@ export default function PlannedModule({
     <div className="min-h-screen">
       <Header title={title} subtitle={t('common.plannedModule')} />
 
-      <div className="flex items-center justify-center px-6 py-24">
+      <div className="flex items-center justify-center px-6 py-12 sm:py-24">
         <div className="max-w-xl text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-100">
             <Icon className="h-8 w-8 text-surface-400" />

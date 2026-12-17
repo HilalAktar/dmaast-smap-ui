@@ -12,6 +12,7 @@ import {
   LabelList,
 } from 'recharts';
 import Header from '../../components/layout/Header';
+import CardGrid from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
 import ExportPanel from '../../components/shared/ExportPanel';
@@ -91,7 +92,7 @@ function SourceLegRow({ leg }: { leg: SourceLeg }) {
         }`}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-medium text-surface-900">{t(leg.labelKey)}</span>
           <span
             className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -159,35 +160,28 @@ export default function ManufacturingDT() {
         title={t('mfg.title')}
         subtitle={t('mfg.subtitle')}
       />
-      <div className="flex items-center justify-between bg-white border-b border-surface-200">
-        <div className="flex-1 min-w-0">
-          <FilterBar showAutoRefresh={true} />
-        </div>
-        <div className="pr-4 flex-shrink-0">
+      <FilterBar
+        actions={
           <ExportPanel
             reportTitle={t('mfg.exportReport')}
             onExport={(format, sections) => console.log('Exporting:', format, sections)}
           />
-        </div>
-      </div>
+        }
+      />
 
-      <div className="p-6 space-y-6" id="printable-content">
+      <div className="p-4 lg:p-6 space-y-4 lg:space-y-6" id="printable-content">
         {visibleKpis.length > 0 && (
-          <div className={`grid gap-4 ${
-            visibleKpis.length >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' :
-            visibleKpis.length === 3 ? 'grid-cols-1 sm:grid-cols-3' :
-            visibleKpis.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-          }`}>
+          <CardGrid columns={visibleKpis.length}>
             {visibleKpis.map((kpi) => (
               <KpiCard key={kpi.id} kpi={kpi} />
             ))}
-          </div>
+          </CardGrid>
         )}
 
         {layout.isVisible('production-output') && (
-          <div className="bg-white rounded-xl shadow-card p-5">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
             <h3 className="font-semibold text-surface-900 mb-4">{t('mfg.productionOutput')}</h3>
-            <div className="h-64">
+            <div className="h-64 2xl:h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={trendData} margin={{ top: 10, right: 24, bottom: 5, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -209,7 +203,7 @@ export default function ManufacturingDT() {
             (Shop Orders Assembly, 970 is emri, 'Shop Order Material Summary Status'). */}
         {/* OEE — KPI tablolarinda tanimli (KAM: IDE · JPB: kendi). Deger yok, kaynak var. */}
         {layout.isVisible('oee-breakdown') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
             <h3 className="font-semibold text-surface-900">{t('mfg.oeeTitle')}</h3>
             <span className="text-xs text-surface-400">{t('mfg.oeeKpiBy')}</span>
@@ -227,7 +221,7 @@ export default function ManufacturingDT() {
 
         {/* Makine durumu — unit_states PackML modlari. */}
         {layout.isVisible('machine-status') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
             <h3 className="font-semibold text-surface-900">{t('mfg.machineStatus')}</h3>
             <span className="text-xs text-surface-400">unit_states · PackML</span>
@@ -247,7 +241,7 @@ export default function ManufacturingDT() {
         )}
 
         {layout.isVisible('material-readiness') && (
-          <div className="bg-white rounded-xl shadow-card p-5">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-1">
               <h3 className="font-semibold text-surface-900">{t('mfg.materialReadiness')}</h3>
               <span className="text-xs text-surface-400">
@@ -273,7 +267,7 @@ export default function ManufacturingDT() {
               {MATERIAL_READINESS.map((s) => (
                 <div key={s.labelKey} className="rounded-lg border border-surface-200 p-3">
                   <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${s.bar}`} />
+                    <span className={`h-2.5 w-2.5 flex-shrink-0 rounded-full ${s.bar}`} />
                     <span className="text-sm text-surface-600">{t(s.labelKey)}</span>
                   </div>
                   <p className="mt-1 text-2xl font-semibold text-surface-900">{formatNumber(s.count)}</p>
@@ -293,7 +287,7 @@ export default function ManufacturingDT() {
             (GA_NBH plan / GA_NBHR fiili, COFRAIS bazinda). Plan saati tutulmayan
             operasyonlar (LIVRA, OUV*) disarida birakildi — sapma anlamsiz olurdu. */}
         {layout.isVisible('actual-vs-planned-hours') && (
-          <div className="bg-white rounded-xl shadow-card p-5">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-1">
               <h3 className="font-semibold text-surface-900">{t('mfg.actualVsPlanned')}</h3>
               <span className="text-xs text-surface-400">{t('common.sourceOf', { source: 'Routing · GA_NBH / GA_NBHR' })}</span>
@@ -301,7 +295,7 @@ export default function ManufacturingDT() {
             <p className="text-sm text-surface-500 mb-4">
               {t('mfg.actualVsPlannedDesc')}
             </p>
-            <div className="h-64">
+            <div className="h-64 2xl:h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ACTUAL_VS_PLANNED}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -318,9 +312,9 @@ export default function ManufacturingDT() {
         )}
 
         {layout.isVisible('cycle-time-analysis') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <h3 className="font-semibold text-surface-900 mb-4">{t('mfg.cycleTime')}</h3>
-          <div className="h-64">
+          <div className="h-64 2xl:h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stationData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />

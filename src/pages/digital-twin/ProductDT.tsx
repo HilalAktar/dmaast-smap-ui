@@ -14,6 +14,7 @@ import {
 import { AlertTriangle, CheckCircle, Search, Layers } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import HelpPopover from '../../components/shared/HelpPopover';
+import CardGrid, { SplitGrid } from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
 import { getVisibleKpis } from '../../data/pageLayouts';
@@ -140,25 +141,21 @@ export default function ProductDT() {
       />
         <FilterBar />
 
-      <div className="p-6 space-y-6">
+      <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
         {visibleKpis.length > 0 && (
-          <div className={`grid gap-4 ${
-            visibleKpis.length >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' :
-            visibleKpis.length === 3 ? 'grid-cols-1 sm:grid-cols-3' :
-            visibleKpis.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-          }`}>
+          <CardGrid columns={visibleKpis.length}>
             {visibleKpis.map((kpi) => (
               <KpiCard key={kpi.id} kpi={kpi} />
             ))}
-          </div>
+          </CardGrid>
         )}
 
         {(showQualityTrend || showDefectDistribution) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <SplitGrid>
           {showQualityTrend && (
-          <div className={`${showDefectDistribution ? 'lg:col-span-2' : 'lg:col-span-3'} min-w-0 bg-white rounded-xl shadow-card p-5 overflow-hidden`}>
+          <div className="min-w-0 bg-white rounded-xl shadow-card p-4 sm:p-5 overflow-hidden">
             <h3 className="font-semibold text-surface-900 mb-4">{t('prod.qualityTrend')}</h3>
-            <div className="h-72 overflow-hidden">
+            <div className="h-72 2xl:h-96 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={qualityTrendData} margin={{ top: 10, right: 20, bottom: 5, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -178,9 +175,9 @@ export default function ProductDT() {
           )}
 
           {showDefectDistribution && (
-          <div className="bg-white rounded-xl shadow-card p-5 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5 overflow-hidden">
             <h3 className="font-semibold text-surface-900 mb-4">{t('prod.defectDistribution')}</h3>
-            <div className="h-72 overflow-hidden">
+            <div className="h-72 2xl:h-96 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={defectTypeData.map((d) => ({ ...d, type: t(`prod.defect.${d.type}`) }))} layout="vertical" margin={{ top: 5, right: 20, bottom: 5, left: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -195,13 +192,13 @@ export default function ProductDT() {
             </div>
           </div>
           )}
-        </div>
+        </SplitGrid>
         )}
 
         {layout.isVisible('product-variants') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <h3 className="font-semibold text-surface-900 mb-4">{t('prod.productVariants')}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <CardGrid columns={productVariants.length}>
             {productVariants.map((product) => (
               <div
                 key={product.id}
@@ -237,12 +234,12 @@ export default function ProductDT() {
                 </div>
               </div>
             ))}
-          </div>
+          </CardGrid>
         </div>
         )}
 
         {layout.isVisible('component-traceability') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-surface-900">{t('prod.componentTraceability')}</h3>
@@ -253,26 +250,26 @@ export default function ProductDT() {
                 position="bottom-right"
               />
             </div>
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
               <input
                 type="text"
                 placeholder={t('prod.searchComponent')}
                 aria-label={t('prod.searchComponent')}
-                className="pl-9 pr-4 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full sm:w-auto pl-9 pr-4 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
-          <div className="overflow-x-auto">
-          <table className="w-full">
+          <div className="table-box overflow-x-auto">
+          <table className="table-cards w-full">
             <thead>
               <tr className="border-b border-surface-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thComponent')}</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thLot')}</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thCertificate')}</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thReceived')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thQty')}</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thStatus')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thComponent')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thLot')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thCertificate')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thReceived')}</th>
+                <th className="text-right py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thQty')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thStatus')}</th>
               </tr>
             </thead>
             <tbody>
@@ -283,27 +280,27 @@ export default function ProductDT() {
                     isBlocked(item) ? 'bg-red-50/40' : ''
                   }`}
                 >
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-2 xl:px-4">
                     <div className="flex items-center gap-2">
                       <Layers className="w-4 h-4 text-surface-400" />
                       <span className="font-medium text-surface-900">{item.component}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td data-label={t('prod.thLot')} className="py-3 px-2 xl:px-4">
                     <span className="font-mono text-sm text-surface-600">
                       {item.lot || <span className="text-surface-300">—</span>}
                     </span>
                   </td>
-                  <td className="py-3 px-4">
+                  <td data-label={t('prod.thCertificate')} className="py-3 px-2 xl:px-4">
                     <span className="font-mono text-sm text-surface-600">
                       {item.certificate || <span className="text-surface-300">—</span>}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-sm text-surface-700">{item.received}</td>
-                  <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
+                  <td data-label={t('prod.thReceived')} className="py-3 px-2 xl:px-4 text-sm text-surface-700">{item.received}</td>
+                  <td data-label={t('prod.thQty')} className="py-3 px-2 xl:px-4 text-right font-mono text-sm text-surface-700">
                     {formatNumber(item.qty)}
                   </td>
-                  <td className="py-3 px-4">
+                  <td data-label={t('prod.thStatus')} className="py-3 px-2 xl:px-4">
                     <span className={`badge ${isBlocked(item) ? 'badge-critical' : 'badge-success'}`}>
                       {item.blockLabel}
                     </span>
@@ -322,7 +319,7 @@ export default function ProductDT() {
 
         {/* KAM — Receipt Inspection. Rakamlar Receipts.xlsx'ten OLCULDU. */}
         {layout.isVisible('receipt-inspection') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-surface-900">{t('prod.receiptInspection')}</h3>
@@ -335,15 +332,15 @@ export default function ProductDT() {
             </div>
             <span className="text-xs text-surface-400">{t('prod.receiptsCount', { receipts: 999, parts: 150 })}</span>
           </div>
-          <div className="overflow-x-auto">
-          <table className="w-full">
+          <div className="table-box overflow-x-auto">
+          <table className="table-cards w-full">
             <thead>
               <tr className="border-b border-surface-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thPart')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thArrived')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thInspected')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thScrapped')}</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thReturned')}</th>
+                <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thPart')}</th>
+                <th className="text-right py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thArrived')}</th>
+                <th className="text-right py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thInspected')}</th>
+                <th className="text-right py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thScrapped')}</th>
+                <th className="text-right py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('prod.thReturned')}</th>
               </tr>
             </thead>
             <tbody>
@@ -356,7 +353,7 @@ export default function ProductDT() {
                       flagged ? 'bg-amber-50/40' : ''
                     }`}
                   >
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-2 xl:px-4">
                       <div className="flex items-center gap-2">
                         <Layers className="w-4 h-4 text-surface-400" />
                         <div>
@@ -365,16 +362,16 @@ export default function ProductDT() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
+                    <td data-label={t('prod.thArrived')} className="py-3 px-2 xl:px-4 text-right font-mono text-sm text-surface-700">
                       {formatNumber(item.arrived)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
+                    <td data-label={t('prod.thInspected')} className="py-3 px-2 xl:px-4 text-right font-mono text-sm text-surface-700">
                       {item.inspected ? formatNumber(item.inspected) : <span className="text-surface-300">—</span>}
                     </td>
-                    <td className={`py-3 px-4 text-right font-mono text-sm ${item.scrapped ? 'text-red-600 font-semibold' : 'text-surface-400'}`}>
+                    <td data-label={t('prod.thScrapped')} className={`py-3 px-2 xl:px-4 text-right font-mono text-sm ${item.scrapped ? 'text-red-600 font-semibold' : 'text-surface-400'}`}>
                       {item.scrapped ? formatNumber(item.scrapped) : '—'}
                     </td>
-                    <td className={`py-3 px-4 text-right font-mono text-sm ${item.returned ? 'text-amber-600 font-semibold' : 'text-surface-400'}`}>
+                    <td data-label={t('prod.thReturned')} className={`py-3 px-2 xl:px-4 text-right font-mono text-sm ${item.returned ? 'text-amber-600 font-semibold' : 'text-surface-400'}`}>
                       {item.returned ? formatNumber(item.returned) : '—'}
                     </td>
                   </tr>

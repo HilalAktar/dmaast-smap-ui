@@ -326,12 +326,12 @@ export default function TerminologyDictionary() {
       />
 
       <div className="p-4 lg:p-6 space-y-6">
-        <div className="on-primary bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-6 lg:p-8 text-white">
-          <div className="flex items-start justify-between gap-4">
-            <div>
+        <div className="on-primary bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-5 sm:p-6 lg:p-8 text-white">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 flex-1 basis-72">
               <div className="flex items-center gap-3 mb-2">
-                <BookOpen className="w-7 h-7" />
-                <h2 className="text-2xl font-bold">{t('gloss.heroTitle')}</h2>
+                <BookOpen className="hidden sm:block w-7 h-7" />
+                <h2 className="min-w-0 text-xl sm:text-2xl font-bold">{t('gloss.heroTitle')}</h2>
                 <HelpPopover
                   text={t('gloss.help')}
                   linkTo="/help"
@@ -343,7 +343,7 @@ export default function TerminologyDictionary() {
                 {t('gloss.heroBody')}
               </p>
             </div>
-            <div className="hidden lg:flex items-center gap-3 text-primary-100 text-sm">
+            <div className="flex flex-wrap items-center gap-3 text-primary-100 text-sm">
               <span className="bg-white/20 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap">
                 {t('gloss.statTerms', { n: terms.length })}
               </span>
@@ -354,10 +354,12 @@ export default function TerminologyDictionary() {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="hidden lg:block w-14 flex-shrink-0">
-            <div className="sticky top-6 bg-white rounded-xl shadow-card py-2">
-              <nav aria-label={t('gloss.index')}>
+        <div className="flex flex-col lg:flex-row gap-3 lg:gap-6">
+          {/* Harf dizini: genis ekranda solda dikey, telefon ve tablette ust cubugun altinda
+              yana kayan serit. Ikisi de liste kayarken gorunur kalir. */}
+          <div className="sticky top-[calc(3.5rem+1px)] z-20 -mx-4 px-4 py-2 bg-surface-100 lg:static lg:mx-0 lg:p-0 lg:w-14 flex-shrink-0">
+            <div className="lg:sticky lg:top-6 bg-white rounded-xl shadow-card lg:py-2 overflow-x-auto lg:overflow-x-hidden lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto overscroll-contain">
+              <nav aria-label={t('gloss.index')} className="flex lg:block px-1 lg:px-0">
                 {indexLetters.map((letter) => {
                   const isAvailable = availableLetters.has(letter);
                   return (
@@ -365,10 +367,10 @@ export default function TerminologyDictionary() {
                       key={letter}
                       onClick={() => handleScrollToLetter(letter)}
                       disabled={!isAvailable}
-                      className={`letter-index w-full py-0.5 text-xs font-medium transition-colors ${
+                      className={`letter-index flex-shrink-0 w-9 h-10 lg:w-full lg:h-auto lg:py-0.5 [@media(pointer:coarse)]:lg:py-1 text-sm lg:text-xs font-medium transition-colors ${
                         isAvailable
                           ? 'text-primary-600 hover:bg-primary-50 hover:text-primary-700'
-                          : 'text-surface-300 cursor-default'
+                          : 'hidden lg:inline-block text-surface-300 cursor-default'
                       }`}
                       aria-label={t('gloss.jumpTo', { letter })}
                     >
@@ -396,14 +398,14 @@ export default function TerminologyDictionary() {
                   />
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="w-full sm:w-auto flex items-center gap-2 flex-wrap">
                   <Filter className="w-4 h-4 text-surface-400 hidden sm:block" />
                   <select
                     value={selectedCategory}
                     onChange={(e) =>
                       setSelectedCategory(e.target.value as TermCategory | 'All')
                     }
-                    className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 sm:flex-none min-w-[8.5rem] sm:min-w-0 text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     aria-label={t('gloss.filterCategory')}
                   >
                     <option value="All">{t('gloss.allCategories')}</option>
@@ -417,7 +419,7 @@ export default function TerminologyDictionary() {
                   <select
                     value={selectedModule}
                     onChange={(e) => setSelectedModule(e.target.value)}
-                    className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 sm:flex-none min-w-[8.5rem] sm:min-w-0 text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     aria-label={t('gloss.filterModule')}
                   >
                     <option value="All">{t('gloss.allModules')}</option>
@@ -431,7 +433,7 @@ export default function TerminologyDictionary() {
                     onChange={(e) =>
                       setSelectedReviewStatus(e.target.value as ReviewStatus | 'All')
                     }
-                    className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 sm:flex-none min-w-[8.5rem] sm:min-w-0 text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     aria-label={t('gloss.filterStatus')}
                   >
                     <option value="All">{t('gloss.allStatuses')}</option>
@@ -447,7 +449,7 @@ export default function TerminologyDictionary() {
                       aria-label={t(sortAsc ? 'gloss.sortDesc' : 'gloss.sortAsc')}
                     >
                       <ArrowUpDown className="w-4 h-4" />
-                      <span className="hidden sm:inline">{t(sortAsc ? 'gloss.az' : 'gloss.za')}</span>
+                      <span>{t(sortAsc ? 'gloss.az' : 'gloss.za')}</span>
                     </button>
                   </Tooltip>
 
@@ -595,7 +597,7 @@ export default function TerminologyDictionary() {
                 </div>
               ) : (
                 sortedLetters.map((letter) => (
-                  <div key={letter} id={`term-letter-${letter}`} className="mb-6">
+                  <div key={letter} id={`term-letter-${letter}`} className="mb-6 scroll-mt-16 lg:scroll-mt-4">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary-500 text-white font-bold text-lg">
                         {letter}
@@ -606,7 +608,7 @@ export default function TerminologyDictionary() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="card-grid-auto">
                       {groupedTerms[letter].map((term) => {
                         const style = categoryStyles[term.category];
                         const rStatus = reviewStatusConfig[term.reviewStatus];
@@ -694,8 +696,8 @@ export default function TerminologyDictionary() {
                               focusedTerm === term.id ? 'border-primary-500 ring-2 ring-primary-500' : 'border-surface-100'
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2 mb-2">
-                              <div className="min-w-0">
+                            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-2">
+                              <div className="min-w-0 flex-1 basis-36">
                                 <h4 className="text-base font-semibold text-surface-900 leading-snug">
                                   {term.name}
                                 </h4>
@@ -743,7 +745,7 @@ export default function TerminologyDictionary() {
                             </p>
 
                             {term.related.some((id) => termNames.has(id)) && (
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-4 text-xs">
+                              <div className="link-list flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-4 text-xs">
                                 <span className="text-surface-500">{t('gloss.related')}</span>
                                 {term.related.filter((id) => termNames.has(id)).map((id) => (
                                   <button

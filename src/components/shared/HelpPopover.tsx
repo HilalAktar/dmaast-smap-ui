@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useKeepOnScreen } from './useKeepOnScreen';
 
 interface HelpPopoverProps {
   text: string;
@@ -19,6 +20,8 @@ export default function HelpPopover({
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // Basligin sonundaki simge telefonda saga yakin: kutu ekranin disina cikiyordu
+  const { ref: boxRef, style: boxStyle } = useKeepOnScreen<HTMLDivElement>(open, text);
 
   useEffect(() => {
     if (!open) return;
@@ -50,7 +53,7 @@ export default function HelpPopover({
         <HelpCircle className="w-4 h-4 text-surface-400 hover:text-primary-500 cursor-pointer transition-colors" />
       </button>
       {open && (
-        <div className={`absolute z-50 ${positionClasses[position]} w-72 max-w-[75vw]`}>
+        <div ref={boxRef} style={boxStyle} className={`absolute z-50 ${positionClasses[position]} w-72 max-w-[calc(100vw-1rem)]`}>
           <div className="bg-white border border-surface-200 rounded-lg shadow-lg p-3 text-left font-normal">
             <p className="text-xs text-surface-600 leading-relaxed">{text}</p>
             <Link

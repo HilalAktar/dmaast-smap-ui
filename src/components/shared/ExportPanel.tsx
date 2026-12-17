@@ -161,13 +161,13 @@ export default function ExportPanel({
           className="flex items-center gap-2 px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 rounded-lg transition-colors"
         >
           <FileText className="w-4 h-4" />
-          <span className="hidden sm:inline">{t('common.export')}</span>
+          <span>{t('common.export')}</span>
         </button>
       </Tooltip>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-surface-200">
               <h2 className="text-lg font-semibold text-surface-900">{title ?? t('export.title')}</h2>
               <Tooltip content={t('export.close')} position="bottom">

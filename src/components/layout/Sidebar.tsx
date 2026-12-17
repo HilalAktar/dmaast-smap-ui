@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -118,9 +118,50 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pageOn = (key: string) => isPageVisible(adminConfig, role, key);
   const [showAccessibility, setShowAccessibility] = useState(false);
 
+  const asideRef = useRef<HTMLElement>(null);
+
   const handleNavigate = () => {
     if (onClose) onClose();
   };
+
+  // Telefon ve tablette menu bir cekmecedir: acikken arkadaki sayfa kaymaz, odak
+  // menuye girer, Esc kapatir ve odak acan dugmeye doner. Ekran genislerse
+  // (tablet cevrilince) menu kalici hale gectigi icin cekmece kapanir.
+  useEffect(() => {
+    if (!isOpen || !onClose) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const handleWide = () => {
+      if (wide.matches) onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    wide.addEventListener('change', handleWide);
+    document.body.style.overflow = 'hidden';
+    // Hemen degil: "hareketi azalt" acikken menu bir kare daha gizli sayilir, odak bosa gider
+    const focusTimer = window.setTimeout(() => asideRef.current?.querySelector('button')?.focus(), 50);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKey);
+      wide.removeEventListener('change', handleWide);
+      document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!showAccessibility) return;
+    // capture: once bu pencere kapanir, arkadaki menu cekmecesi acik kalir
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setShowAccessibility(false);
+    };
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [showAccessibility]);
 
   const roleInitials: Record<string, string> = {
     manager: 'MG',
@@ -160,12 +201,17 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           onClick={onClose}
         />
       )}
+      {/* Kapaliyken invisible: klavye ve ekran okuyucu gorunmeyen menuye girmesin.
+          dvh: telefonda adres cubugu "Cikis yap" dugmesini ortmesin. */}
       <aside
+        ref={asideRef}
         className={`
-          fixed lg:sticky top-0 left-0 z-50 h-screen
-          w-64 bg-white border-r border-surface-200 flex flex-col
-          transform transition-transform duration-200 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+          fixed lg:sticky top-0 left-0 z-50 h-screen supports-[height:100dvh]:h-dvh
+          w-64 max-w-[85vw] flex-shrink-0 bg-white border-r border-surface-200 flex flex-col
+          transform ease-in-out lg:visible
+          ${isOpen
+            ? 'visible translate-x-0 [transition:transform_.2s]'
+            : 'invisible -translate-x-full lg:translate-x-0 [transition:transform_.2s,visibility_0s_.2s]'}
         `}
       >
         <div className="p-4 border-b border-surface-200">
@@ -201,7 +247,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto overscroll-contain">
           {/* Dashboard - visible to all. Kok (/) artik dagitici, icerik burada. */}
           <NavItem
             to="/dashboard"
@@ -320,7 +366,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-900/50 backdrop-blur-sm p-4"
           onClick={(e) => { if (e.target === e.currentTarget) setShowAccessibility(false); }}
         >
-          <div className="relative max-w-md w-full max-h-[90vh] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden">
+          <div className="relative max-w-md w-full max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-surface-200 flex-shrink-0">
               <h3 className="text-lg font-semibold text-surface-900">{t('a11y.title')}</h3>
               <Tooltip content={t('common.close')} position="bottom">

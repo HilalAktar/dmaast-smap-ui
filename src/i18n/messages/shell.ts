@@ -54,6 +54,7 @@ export const shellMessages = defineMessages({
   'status.dataPipeline': ['Data Pipeline', 'Datenpipeline', 'Canal de datos', 'Pipeline de données', '数据管道', 'Veri Hattı', 'Datapipeline'],
   'status.lastUpdated': ['Last updated: {time}', 'Zuletzt aktualisiert: {time}', 'Última actualización: {time}', 'Dernière mise à jour : {time}', '上次更新：{time}', 'Son güncelleme: {time}', 'Senest opdateret: {time}'],
 
+  'filter.toggle': ['Filters', 'Filter', 'Filtros', 'Filtres', '筛选', 'Filtreler', 'Filtre'],
   'filter.title': ['Filters:', 'Filter:', 'Filtros:', 'Filtres :', '筛选：', 'Filtreler:', 'Filtre:'],
   'filter.last24h': ['Last 24 Hours', 'Letzte 24 Stunden', 'Últimas 24 horas', '24 dernières heures', '过去 24 小时', 'Son 24 Saat', 'Seneste 24 timer'],
   'filter.last7d': ['Last 7 Days', 'Letzte 7 Tage', 'Últimos 7 días', '7 derniers jours', '过去 7 天', 'Son 7 Gün', 'Seneste 7 dage'],

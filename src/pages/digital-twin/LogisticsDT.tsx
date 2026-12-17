@@ -14,6 +14,7 @@ import {
 import { Truck, Clock, MapPin, ArrowUpRight } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import HelpPopover from '../../components/shared/HelpPopover';
+import CardGrid, { SplitGrid } from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
 import { getVisibleKpis } from '../../data/pageLayouts';
@@ -70,40 +71,36 @@ export default function LogisticsDT() {
       />
         <FilterBar />
 
-      <div className="p-6 space-y-6">
+      <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
         {visibleKpis.length > 0 && (
-          <div className={`grid gap-4 ${
-            visibleKpis.length >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' :
-            visibleKpis.length === 3 ? 'grid-cols-1 sm:grid-cols-3' :
-            visibleKpis.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-          }`}>
+          <CardGrid columns={visibleKpis.length}>
             {visibleKpis.map((kpi) => (
               <KpiCard key={kpi.id} kpi={kpi} />
             ))}
-          </div>
+          </CardGrid>
         )}
 
         {layout.isVisible('shipment-stats') && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <CardGrid columns={shipmentData.length} variant="compact">
           {shipmentData.map((item) => (
             <div key={item.status} className="bg-white rounded-xl shadow-card p-4">
-              <div className="flex items-center justify-between mb-3">
-                <span className={`w-3 h-3 rounded-full ${item.color}`} />
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className={`w-3 h-3 flex-shrink-0 rounded-full ${item.color}`} />
                 <span className="text-xs text-surface-500">{t(item.status)}</span>
               </div>
-              <div className="text-3xl font-bold text-surface-900">{formatNumber(item.count)}</div>
+              <div className="text-2xl sm:text-3xl font-bold text-surface-900">{formatNumber(item.count)}</div>
               <div className="text-sm text-surface-500 mt-1">{t('logi.shipments')}</div>
             </div>
           ))}
-        </div>
+        </CardGrid>
         )}
 
         {(showVolumeTrend || showRoutePerformance) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <SplitGrid>
           {showVolumeTrend && (
-          <div className={`${showRoutePerformance ? 'lg:col-span-2' : 'lg:col-span-3'} min-w-0 bg-white rounded-xl shadow-card p-5`}>
+          <div className="min-w-0 bg-white rounded-xl shadow-card p-4 sm:p-5">
             <h3 className="font-semibold text-surface-900 mb-4">{t('logi.volumeTrend')}</h3>
-            <div className="h-72">
+            <div className="h-72 2xl:h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={volumeTrendData.map((d) => ({ ...d, date: t(`day.${d.date}`) }))} margin={{ top: 10, right: 20, bottom: 5, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -136,9 +133,9 @@ export default function LogisticsDT() {
           )}
 
           {showRoutePerformance && (
-          <div className="bg-white rounded-xl shadow-card p-5">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
             <h3 className="font-semibold text-surface-900 mb-4">{t('logi.routePerformance')}</h3>
-            <div className="h-72">
+            <div className="h-72 2xl:h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={transitTimeData.map((d) => ({ ...d, route: t('logi.route', { id: d.route }) }))} layout="vertical" margin={{ top: 5, right: 20, bottom: 5, left: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
@@ -155,12 +152,12 @@ export default function LogisticsDT() {
             </div>
           </div>
           )}
-        </div>
+        </SplitGrid>
         )}
 
         {layout.isVisible('active-shipments') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-4">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-surface-900">{t('logi.activeShipments')}</h3>
               <HelpPopover
@@ -174,39 +171,39 @@ export default function LogisticsDT() {
               {t('common.viewAll')} <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div className="table-box overflow-x-auto">
+            <table className="table-cards w-full">
               <thead>
                 <tr className="border-b border-surface-200">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('logi.thShipmentId')}</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('logi.thDestination')}</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('logi.thEta')}</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('logi.thStatus')}</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('logi.thProgress')}</th>
+                  <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('logi.thShipmentId')}</th>
+                  <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('logi.thDestination')}</th>
+                  <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('logi.thEta')}</th>
+                  <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('logi.thStatus')}</th>
+                  <th className="text-left py-3 px-2 xl:px-4 text-sm font-medium text-surface-600">{t('logi.thProgress')}</th>
                 </tr>
               </thead>
               <tbody>
                 {activeShipments.map((shipment) => (
                   <tr key={shipment.id} className="border-b border-surface-100 hover:bg-surface-50">
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-2 xl:px-4">
                       <div className="flex items-center gap-2">
                         <Truck className="w-4 h-4 text-surface-400" />
                         <span className="font-medium text-surface-900 whitespace-nowrap">{shipment.id}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label={t('logi.thDestination')} className="py-3 px-2 xl:px-4">
                       <div className="flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-surface-400" />
                         <span className="text-surface-700">{shipment.destination}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label={t('logi.thEta')} className="py-3 px-2 xl:px-4">
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-surface-400" />
                         <span className="text-surface-700 whitespace-nowrap">{t('logi.eta', { h: shipment.eta[0], m: String(shipment.eta[1]).padStart(2, '0') })}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label={t('logi.thStatus')} className="py-3 px-2 xl:px-4">
                       <span className={`badge whitespace-nowrap ${
                         shipment.status === 'on-time' ? 'badge-success' :
                         shipment.status === 'delayed' ? 'badge-critical' :
@@ -216,9 +213,9 @@ export default function LogisticsDT() {
                            shipment.status === 'delayed' ? 'dt.delayed' : 'dt.atRisk')}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 min-w-[3rem] h-2 bg-surface-100 rounded-full overflow-hidden">
+                    <td data-label={t('logi.thProgress')} className="py-3 px-2 xl:px-4">
+                      <div className="flex flex-1 items-center justify-end gap-2">
+                        <div className="flex-1 max-w-[12rem] lg:max-w-none min-w-[3rem] h-2 bg-surface-100 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               shipment.status === 'on-time' ? 'bg-green-500' :

@@ -182,9 +182,9 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
         </div>
       </div>
 
-      <div className="flex items-end justify-between flex-1 min-h-0">
-        <div className="flex-shrink-0">
-          <div className="flex items-baseline gap-1">
+      <div className="flex items-end justify-between gap-2 flex-1 min-h-0">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-1">
             <span className="text-2xl font-semibold text-surface-900">
               {formatNumber(kpi.value)}
             </span>

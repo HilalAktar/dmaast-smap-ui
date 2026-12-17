@@ -8,9 +8,10 @@ import {
   ResponsiveContainer,
   LabelList,
 } from 'recharts';
-import { ArrowRight, AlertCircle, CheckCircle, Clock, Package } from 'lucide-react';
+import { ArrowDown, AlertCircle, CheckCircle, Clock, Package } from 'lucide-react';
 import Header from '../../components/layout/Header';
 import HelpPopover from '../../components/shared/HelpPopover';
+import CardGrid, { SplitGrid } from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
 import { getVisibleKpis } from '../../data/pageLayouts';
@@ -85,45 +86,38 @@ export default function ValueChainDT() {
       />
         <FilterBar />
 
-      <div className="p-6 space-y-6">
+      <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
         {visibleKpis.length > 0 && (
-          <div className={`grid gap-4 ${
-            visibleKpis.length >= 4 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' :
-            visibleKpis.length === 3 ? 'grid-cols-1 sm:grid-cols-3' :
-            visibleKpis.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-          }`}>
+          <CardGrid columns={visibleKpis.length}>
             {visibleKpis.map((kpi) => (
               <KpiCard key={kpi.id} kpi={kpi} />
             ))}
-          </div>
+          </CardGrid>
         )}
 
         {showSupplyChainFlow && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <h3 className="font-semibold text-surface-900 mb-4">{t('vcdt.supplyChainFlow')}</h3>
-          <div className="flex items-center md:justify-center gap-2 md:gap-4 lg:gap-8 py-8 overflow-x-auto">
-            {flowData.map((stage, index) => (
-              <div key={stage.key} className="flex items-center flex-shrink-0">
-                <div className="flex flex-col items-center min-w-[80px] md:min-w-[100px]">
-                  <div className="w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-full bg-primary-50 border-4 border-primary-200 flex items-center justify-center mb-2">
-                    <span className="text-lg md:text-xl lg:text-2xl font-semibold text-primary-700">{formatPercent(stage.value)}</span>
-                  </div>
-                  <span className="text-xs md:text-sm font-medium text-surface-700 text-center">{t(stage.key)}</span>
-                </div>
-                {index < flowData.length - 1 && (
-                  <ArrowRight className="w-6 h-6 md:w-8 md:h-8 text-surface-300 mx-2 md:mx-3 lg:mx-6 flex-shrink-0" />
-                )}
-              </div>
-            ))}
+          {/* Dar alanda yukaridan asagiya, yer varsa soldan saga (index.css, .flow-steps) */}
+          <div className="grid-box">
+            <ol className="flow-steps">
+              {flowData.map((stage, index) => (
+                <li key={stage.key} className="flow-step">
+                  <span className="flow-circle">{formatPercent(stage.value)}</span>
+                  <span className="text-sm font-medium text-surface-700">{t(stage.key)}</span>
+                  {index < flowData.length - 1 && <ArrowDown className="flow-arrow" aria-hidden="true" />}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
         )}
 
-        <div className={`grid grid-cols-1 ${showLeadTimeTrend ? 'lg:grid-cols-3' : ''} gap-6`}>
+        <SplitGrid>
           {showLeadTimeTrend && (
-          <div className="lg:col-span-2 min-w-0 bg-white rounded-xl shadow-card p-5">
+          <div className="min-w-0 bg-white rounded-xl shadow-card p-4 sm:p-5">
             <h3 className="font-semibold text-surface-900 mb-4">{t('vcdt.leadTimeTrend')}</h3>
-            <div className="h-64">
+            <div className="h-64 2xl:h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={leadTimeData.map((d) => ({ ...d, week: t('dt.week', { n: d.week }) }))}
@@ -144,7 +138,7 @@ export default function ValueChainDT() {
           )}
 
           {layout.isVisible('order-status') && (
-          <div className="bg-white rounded-xl shadow-card p-5">
+          <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
             <h3 className="font-semibold text-surface-900 mb-4">{t('vcdt.orderStatus')}</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
@@ -178,10 +172,10 @@ export default function ValueChainDT() {
             </div>
           </div>
           )}
-        </div>
+        </SplitGrid>
 
         {layout.isVisible('network-nodes') && (
-        <div className="bg-white rounded-xl shadow-card p-5">
+        <div className="bg-white rounded-xl shadow-card p-4 sm:p-5">
           <div className="flex items-center gap-2 mb-4">
             <h3 className="font-semibold text-surface-900">{t('vcdt.networkNodes')}</h3>
             <HelpPopover
@@ -191,11 +185,11 @@ export default function ValueChainDT() {
               position="bottom-right"
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <CardGrid columns={valueChainNodes.length} variant="dense">
             {valueChainNodes.map((node) => (
               <NodeCard key={node.id} node={node} />
             ))}
-          </div>
+          </CardGrid>
         </div>
         )}
       </div>
