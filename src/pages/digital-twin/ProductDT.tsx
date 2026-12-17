@@ -18,6 +18,9 @@ import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
 import { getVisibleKpis } from '../../data/pageLayouts';
 import { usePageLayout } from '../../hooks/usePageLayout';
+import { useChartTheme } from '../../theme/chartTheme';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { tKpiLabel } from '../../i18n/dataLabels';
 
 const defectTypeData = [
   { type: 'Surface', count: 45, percentage: 32 },
@@ -25,7 +28,7 @@ const defectTypeData = [
   { type: 'Assembly', count: 28, percentage: 20 },
   { type: 'Electrical', count: 18, percentage: 13 },
   { type: 'Other', count: 11, percentage: 8 },
-];
+] as const;
 
 const qualityTrendData = [
   { batch: 'B-001', yield: 97.5, defects: 2.5 },
@@ -38,11 +41,11 @@ const qualityTrendData = [
 ];
 
 const productVariants = [
-  { id: 'PRD-A', name: 'Product A - Standard', yield: 98.5, volume: 4500, status: 'good' },
-  { id: 'PRD-B', name: 'Product B - Premium', yield: 97.8, volume: 2800, status: 'good' },
-  { id: 'PRD-C', name: 'Product C - Economy', yield: 96.2, volume: 6200, status: 'warning' },
-  { id: 'PRD-D', name: 'Product D - Custom', yield: 99.1, volume: 1200, status: 'good' },
-];
+  { id: 'PRD-A', yield: 98.5, volume: 4500, status: 'good' },
+  { id: 'PRD-B', yield: 97.8, volume: 2800, status: 'good' },
+  { id: 'PRD-C', yield: 96.2, volume: 6200, status: 'warning' },
+  { id: 'PRD-D', yield: 99.1, volume: 1200, status: 'good' },
+] as const;
 
 /* ---------------------------------------------------------------------------
  * JPB — Component Traceability. OLCULEN veri, uydurma satir YOK.
@@ -121,6 +124,9 @@ const receiptInspectionData: ReceiptInspectionItem[] = [
 
 
 export default function ProductDT() {
+  const chart = useChartTheme();
+  const tr = useLanguage();
+  const { t, formatNumber, formatPercent, formatValue } = tr;
   const layout = usePageLayout('product');
   const visibleKpis = getVisibleKpis(layout.items);
   const showQualityTrend = layout.isVisible('quality-trend');
@@ -129,8 +135,8 @@ export default function ProductDT() {
   return (
     <div className="min-h-screen">
       <Header
-        title="Product Digital Twin"
-        subtitle="Quality monitoring and product traceability"
+        title={t('prod.title')}
+        subtitle={t('prod.subtitle')}
       />
         <FilterBar />
 
@@ -148,23 +154,23 @@ export default function ProductDT() {
         )}
 
         {(showQualityTrend || showDefectDistribution) && (
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {showQualityTrend && (
-          <div className={`${showDefectDistribution ? 'col-span-2' : 'col-span-3'} bg-white rounded-xl shadow-card p-5 overflow-hidden`}>
-            <h3 className="font-semibold text-surface-900 mb-4">Quality Trend by Batch</h3>
+          <div className={`${showDefectDistribution ? 'lg:col-span-2' : 'lg:col-span-3'} min-w-0 bg-white rounded-xl shadow-card p-5 overflow-hidden`}>
+            <h3 className="font-semibold text-surface-900 mb-4">{t('prod.qualityTrend')}</h3>
             <div className="h-72 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={qualityTrendData} margin={{ top: 10, right: 20, bottom: 5, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis dataKey="batch" tick={{ fontSize: 12 }} stroke="#737373" />
-                  <YAxis yAxisId="left" tick={{ fontSize: 12 }} stroke="#737373" domain={[95, 100]} width={40} />
-                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} stroke="#737373" domain={[0, 5]} width={40} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="batch" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                  <YAxis yAxisId="left" tick={{ fontSize: 12 }} stroke={chart.axis} domain={[95, 100]} width={40} tickFormatter={formatValue} />
+                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} stroke={chart.axis} domain={[0, 5]} width={40} tickFormatter={formatValue} />
+                  <Tooltip formatter={formatValue} />
                   <Legend />
-                  <Line yAxisId="left" type="monotone" dataKey="yield" stroke="#10b981" strokeWidth={2} name="Yield %">
-                    <LabelList dataKey="yield" position="top" fontSize={10} fill="#10b981" offset={8} />
+                  <Line yAxisId="left" type="monotone" dataKey="yield" stroke="#10b981" strokeWidth={2} name={t('prod.yieldPct')}>
+                    <LabelList dataKey="yield" position="top" formatter={formatValue} fontSize={10} fill="#10b981" offset={8} />
                   </Line>
-                  <Line yAxisId="right" type="monotone" dataKey="defects" stroke="#ef4444" strokeWidth={2} name="Defects %" />
+                  <Line yAxisId="right" type="monotone" dataKey="defects" stroke="#ef4444" strokeWidth={2} name={t('prod.defectsPct')} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -173,16 +179,16 @@ export default function ProductDT() {
 
           {showDefectDistribution && (
           <div className="bg-white rounded-xl shadow-card p-5 overflow-hidden">
-            <h3 className="font-semibold text-surface-900 mb-4">Defect Distribution</h3>
+            <h3 className="font-semibold text-surface-900 mb-4">{t('prod.defectDistribution')}</h3>
             <div className="h-72 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={defectTypeData} layout="vertical" margin={{ top: 5, right: 20, bottom: 5, left: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="#737373" />
-                  <YAxis dataKey="type" type="category" tick={{ fontSize: 11 }} stroke="#737373" width={75} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#ef4444" name="Count" radius={[0, 4, 4, 0]}>
-                    <LabelList position="right" fontSize={10} fill="#333" />
+                <BarChart data={defectTypeData.map((d) => ({ ...d, type: t(`prod.defect.${d.type}`) }))} layout="vertical" margin={{ top: 5, right: 20, bottom: 5, left: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis type="number" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                  <YAxis dataKey="type" type="category" tick={{ fontSize: 11 }} stroke={chart.axis} width={75} />
+                  <Tooltip formatter={formatValue} />
+                  <Bar dataKey="count" fill="#ef4444" name={t('dt.count')} radius={[0, 4, 4, 0]}>
+                    <LabelList position="right" fontSize={10} fill={chart.label} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -194,8 +200,8 @@ export default function ProductDT() {
 
         {layout.isVisible('product-variants') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <h3 className="font-semibold text-surface-900 mb-4">Product Variants Performance</h3>
-          <div className="grid grid-cols-4 gap-4">
+          <h3 className="font-semibold text-surface-900 mb-4">{t('prod.productVariants')}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {productVariants.map((product) => (
               <div
                 key={product.id}
@@ -206,7 +212,7 @@ export default function ProductDT() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <span className="text-xs text-surface-500">{product.id}</span>
-                    <h4 className="font-medium text-surface-900 line-clamp-1">{product.name}</h4>
+                    <h4 className="font-medium text-surface-900 line-clamp-2">{t(`prod.variant.${product.id}`)}</h4>
                   </div>
                   {product.status === 'good' ? (
                     <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
@@ -216,17 +222,17 @@ export default function ProductDT() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-surface-600">Yield Rate</span>
+                    <span className="text-surface-600">{tKpiLabel(tr, { id: 'yield-rate', label: 'Yield Rate' })}</span>
                     <span className={`font-medium ${
                       product.yield >= 98 ? 'text-green-600' :
                       product.yield >= 97 ? 'text-amber-600' : 'text-red-600'
                     }`}>
-                      {product.yield}%
+                      {formatPercent(product.yield)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-surface-600">Volume</span>
-                    <span className="font-medium text-surface-900">{product.volume.toLocaleString()}</span>
+                    <span className="text-surface-600">{t('prod.volume')}</span>
+                    <span className="font-medium text-surface-900">{formatNumber(product.volume)}</span>
                   </div>
                 </div>
               </div>
@@ -237,32 +243,36 @@ export default function ProductDT() {
 
         {layout.isVisible('component-traceability') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-surface-900">Component Traceability</h3>
-            <HelpPopover
-              text="Track product components across the supply chain. Click on a product variant to inspect batch quality, defect distribution, and traceability data. Red rows indicate inspection failures — click to view details."
-              linkTo="/help"
-              linkLabel="Product DT guide"
-              position="bottom-left"
-            />
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-surface-900">{t('prod.componentTraceability')}</h3>
+              <HelpPopover
+                text={t('prod.helpTrace')}
+                linkTo="/help"
+                linkLabel={t('prod.helpLink')}
+                position="bottom-right"
+              />
+            </div>
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
               <input
                 type="text"
-                placeholder="Search component..."
+                placeholder={t('prod.searchComponent')}
+                aria-label={t('prod.searchComponent')}
                 className="pl-9 pr-4 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
+          <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-surface-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Component</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Lot</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Certificate</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Received</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">Qty</th>
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Status</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thComponent')}</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thLot')}</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thCertificate')}</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thReceived')}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thQty')}</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thStatus')}</th>
               </tr>
             </thead>
             <tbody>
@@ -291,7 +301,7 @@ export default function ProductDT() {
                   </td>
                   <td className="py-3 px-4 text-sm text-surface-700">{item.received}</td>
                   <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
-                    {item.qty.toLocaleString()}
+                    {formatNumber(item.qty)}
                   </td>
                   <td className="py-3 px-4">
                     <span className={`badge ${isBlocked(item) ? 'badge-critical' : 'badge-success'}`}>
@@ -302,9 +312,10 @@ export default function ProductDT() {
               ))}
             </tbody>
           </table>
+          </div>
           {/* Kaynak etiketi — Receipt Inspection kartiyla ayni bicim. */}
-          <p className="mt-3 font-mono text-xs text-surface-400">
-            JPB · TBL_LOTIE + TBL_Qual_Blocage — COARTI / LOT / CERTIF / DATEREC / QTE / BLOCAGE · {traceabilityData.length} of 34,861 lots shown · measured 2026-08-31
+          <p className="mt-3 font-mono text-xs text-surface-400 break-words">
+            JPB · TBL_LOTIE + TBL_Qual_Blocage — COARTI / LOT / CERTIF / DATEREC / QTE / BLOCAGE · {t('prod.lotsShown', { shown: traceabilityData.length, total: 34861 })} · {t('common.measuredOn', { date: '2026-08-31' })}
           </p>
         </div>
         )}
@@ -312,26 +323,27 @@ export default function ProductDT() {
         {/* KAM — Receipt Inspection. Rakamlar Receipts.xlsx'ten OLCULDU. */}
         {layout.isVisible('receipt-inspection') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-surface-900">Receipt Inspection</h3>
+              <h3 className="font-semibold text-surface-900">{t('prod.receiptInspection')}</h3>
               <HelpPopover
-                text="Goods receipt control per part: how much arrived, how much was inspected, and how much was scrapped or returned. KAM does not keep lot numbers, so incoming material is tracked by quantity rather than by batch."
+                text={t('prod.helpReceipt')}
                 linkTo="/help"
-                linkLabel="Product DT guide"
-                position="bottom-left"
+                linkLabel={t('prod.helpLink')}
+                position="bottom-right"
               />
             </div>
-            <span className="text-xs text-surface-400">999 receipts · 150 parts</span>
+            <span className="text-xs text-surface-400">{t('prod.receiptsCount', { receipts: 999, parts: 150 })}</span>
           </div>
+          <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-surface-200">
-                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">Part</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">Arrived</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">Inspected</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">Scrapped</th>
-                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">Returned</th>
+                <th className="text-left py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thPart')}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thArrived')}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thInspected')}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thScrapped')}</th>
+                <th className="text-right py-3 px-4 text-sm font-medium text-surface-600">{t('prod.thReturned')}</th>
               </tr>
             </thead>
             <tbody>
@@ -354,24 +366,25 @@ export default function ProductDT() {
                       </div>
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
-                      {item.arrived.toLocaleString()}
+                      {formatNumber(item.arrived)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono text-sm text-surface-700">
-                      {item.inspected ? item.inspected.toLocaleString() : <span className="text-surface-300">—</span>}
+                      {item.inspected ? formatNumber(item.inspected) : <span className="text-surface-300">—</span>}
                     </td>
                     <td className={`py-3 px-4 text-right font-mono text-sm ${item.scrapped ? 'text-red-600 font-semibold' : 'text-surface-400'}`}>
-                      {item.scrapped ? item.scrapped.toLocaleString() : '—'}
+                      {item.scrapped ? formatNumber(item.scrapped) : '—'}
                     </td>
                     <td className={`py-3 px-4 text-right font-mono text-sm ${item.returned ? 'text-amber-600 font-semibold' : 'text-surface-400'}`}>
-                      {item.returned ? item.returned.toLocaleString() : '—'}
+                      {item.returned ? formatNumber(item.returned) : '—'}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          <p className="mt-3 font-mono text-xs text-surface-400">
-            KAM · Receipts.xlsx — Part No / Arrived Qty / Inspected Qty / Scrapped Qty / Returned Qty · 999 receipts · measured 2026-08-31
+          </div>
+          <p className="mt-3 font-mono text-xs text-surface-400 break-words">
+            KAM · Receipts.xlsx — Part No / Arrived Qty / Inspected Qty / Scrapped Qty / Returned Qty · {t('prod.receiptsTotal', { n: 999 })} · {t('common.measuredOn', { date: '2026-08-31' })}
           </p>
         </div>
         )}

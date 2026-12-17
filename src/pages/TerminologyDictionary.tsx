@@ -20,6 +20,8 @@ import HelpPopover from '../components/shared/HelpPopover';
 import Tooltip from '../components/shared/Tooltip';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useRole } from '../contexts/RoleContext';
+import { tModule } from '../i18n/dataLabels';
+import type { Language } from '../i18n/languages';
 
 type TermCategory = 'General' | 'Technical' | 'Business' | 'Module-specific';
 type ReviewStatus = 'approved' | 'pending-review' | 'draft';
@@ -35,28 +37,32 @@ interface Term {
   lastReviewedBy?: string;
 }
 
-const reviewStatusConfig: Record<ReviewStatus, { label: string; bg: string; text: string; icon: React.ElementType }> = {
-  'approved': { label: 'Approved', bg: 'bg-green-50', text: 'text-green-700', icon: CheckCircle },
-  'pending-review': { label: 'Pending Review', bg: 'bg-amber-50', text: 'text-amber-700', icon: Clock },
-  'draft': { label: 'Draft', bg: 'bg-surface-100', text: 'text-surface-600', icon: Edit3 },
+type StoredTerm = Omit<Term, 'name' | 'definition'> & { name?: string; definition?: string };
+
+const reviewStatusConfig: Record<ReviewStatus, { text: string; icon: React.ElementType }> = {
+  'approved': { text: 'text-green-700', icon: CheckCircle },
+  'pending-review': { text: 'text-amber-700', icon: Clock },
+  'draft': { text: 'text-surface-600', icon: Edit3 },
 };
 
-const initialTerms: Term[] = [
-  { id: 't-01', name: 'Scenario', definition: 'A configurable set of parameters and conditions used to model a specific operational situation within the simulation engine. Scenarios allow users to test hypothetical changes before applying them to production.', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-10', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-02', name: 'Alert', definition: 'A system-generated notification triggered when a monitored metric exceeds predefined thresholds. Alerts are classified by severity (critical, warning, info) and routed to the appropriate stakeholders for acknowledgment.', category: 'General', relatedModule: 'Alert Center', lastUpdated: '2025-11-28', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-03', name: 'Optimization Target', definition: 'A quantifiable objective that the MO-DDSS seeks to maximize or minimize, such as cost reduction, throughput increase, or carbon footprint minimization. Multiple optimization targets can be balanced simultaneously using Pareto analysis.', category: 'Business', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-05', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-04', name: 'KPI', definition: 'Key Performance Indicator. A measurable value that demonstrates how effectively the organization is achieving its operational and strategic objectives. KPIs are tracked in real time across all digital twin modules.', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-12', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-05', name: 'Digital Twin', definition: 'A virtual representation of a physical asset, process, or system that is continuously updated with real-time data. Digital twins enable monitoring, analysis, and simulation without disrupting actual operations.', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-01', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-06', name: 'Cognitive Digital Twin (CDT)', definition: 'An advanced digital twin augmented with AI and machine learning capabilities. CDTs can autonomously detect anomalies, predict failures, and recommend corrective actions based on learned patterns from historical and real-time data.', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-08', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-07', name: 'MO-DDSS', definition: 'Multi-Objective Data-Driven Decision Support System. An analytical framework that evaluates trade-offs between competing objectives using optimization algorithms, providing decision-makers with ranked alternatives and impact assessments.', category: 'Technical', relatedModule: 'Decision Support', lastUpdated: '2025-11-30', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-08', name: 'HITL', definition: 'Human-in-the-Loop. A design paradigm where human operators are integrated into automated decision workflows, allowing them to review, validate, override, or approve system-generated recommendations before execution.', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-03', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-09', name: 'SCA', definition: 'Supply Chain Analytics. The application of data analysis and modeling techniques to understand supply chain dynamics, identify risks, optimize inventory levels, and improve supplier performance across the value chain.', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-12-06', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-10', name: 'LCSA', definition: 'Life Cycle Sustainability Assessment. A comprehensive evaluation framework that assesses the environmental, social, and economic impacts of a product or process throughout its entire life cycle, from raw material extraction to end-of-life.', category: 'Technical', relatedModule: 'Sustainability DT', lastUpdated: '2025-11-25', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-11', name: 'PLCA', definition: 'Process Life Cycle Assessment. A methodology for quantifying the environmental impacts associated with all stages of a manufacturing process, including energy consumption, emissions, resource depletion, and waste generation.', category: 'Technical', relatedModule: 'Sustainability DT', lastUpdated: '2025-12-02', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-12', name: 'Pareto Front', definition: 'The set of all non-dominated solutions in a multi-objective optimization problem. Each point on the Pareto front represents an optimal trade-off where no objective can be improved without worsening another. Used in MO-DDSS to visualize decision trade-offs.', category: 'Technical', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-09', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-13', name: 'Value Chain', definition: 'The complete sequence of activities involved in creating, producing, delivering, and supporting a product. In the SMAP context, the value chain encompasses suppliers, manufacturing, logistics, and end-customer delivery as an integrated system.', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-11-20', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-14', name: 'Simulation', definition: 'The computational process of modeling a real-world system over time to evaluate its behavior under various conditions. Simulations in SMAP run on digital twin data and allow stakeholders to assess what-if scenarios without operational risk.', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-11', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
-  { id: 't-15', name: 'Scorecard', definition: 'A structured performance report that aggregates multiple KPIs into a consolidated view. Scorecards provide a balanced assessment of operational, financial, and sustainability metrics, enabling quick evaluation of overall system health.', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-07', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+const reviewStatuses = Object.keys(reviewStatusConfig) as ReviewStatus[];
+
+const seedTerms: Omit<Term, 'name' | 'definition'>[] = [
+  { id: 't-01', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-10', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-02', category: 'General', relatedModule: 'Alert Center', lastUpdated: '2025-11-28', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-03', category: 'Business', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-05', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-04', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-12', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-05', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-01', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-06', category: 'Technical', relatedModule: 'Digital Twin', lastUpdated: '2025-12-08', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-07', category: 'Technical', relatedModule: 'Decision Support', lastUpdated: '2025-11-30', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-08', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-03', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-09', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-12-06', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-10', category: 'Technical', relatedModule: 'Sustainability Assessment', lastUpdated: '2025-11-25', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-11', category: 'Technical', relatedModule: 'Sustainability Assessment', lastUpdated: '2025-12-02', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-12', category: 'Technical', relatedModule: 'MO-DDSS', lastUpdated: '2025-12-09', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-13', category: 'Business', relatedModule: 'Value Chain DT', lastUpdated: '2025-11-20', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-14', category: 'General', relatedModule: 'Decision Support', lastUpdated: '2025-12-11', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
+  { id: 't-15', category: 'Business', relatedModule: 'Dashboard', lastUpdated: '2025-12-07', reviewStatus: 'approved', lastReviewedBy: 'Admin' },
 ];
 
 const categories: TermCategory[] = ['General', 'Technical', 'Business', 'Module-specific'];
@@ -68,12 +74,50 @@ const categoryStyles: Record<TermCategory, { bg: string; text: string; border: s
   'Module-specific': { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
 };
 
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+/** Dilin alfabesi; kaydirma dizini ve harf gruplari bunu kullanir. */
+const ALPHABETS: Partial<Record<Language, string>> = {
+  tr: 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ',
+  da: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ',
+  es: 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ',
+};
+const DEFAULT_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+// Cince terimler pinyin bas harfine gore dizilir: her harf icin sirada ilk gelen karakter
+const PINYIN_LETTERS = 'ABCDEFGHJKLMNOPQRSTWXYZ';
+const PINYIN_FIRST = '阿八嚓哒妸发旮哈讥咔垃痳拏噢妑七呥扨它穵夕丫帀';
+
+function indexLetter(name: string, language: Language, locale: string): string {
+  const first = name.trim()[0] ?? '#';
+  if (language === 'zh' && /\p{Script=Han}/u.test(first)) {
+    let letter = 'A';
+    for (let i = 0; i < PINYIN_FIRST.length; i++) {
+      if (first.localeCompare(PINYIN_FIRST[i], 'zh-CN') >= 0) letter = PINYIN_LETTERS[i];
+    }
+    return letter;
+  }
+  const upper = first.toLocaleUpperCase(locale);
+  if ((ALPHABETS[language] ?? DEFAULT_ALPHABET).includes(upper)) return upper;
+  // Alfabede ayri harf sayilmayan aksanlilar (fr: É -> E) temel harfin altinda toplanir
+  return upper.normalize('NFD')[0];
+}
 
 export default function TerminologyDictionary() {
-  const { t } = useLanguage();
+  const tr = useLanguage();
+  const { t, tData, tCount, language, locale } = tr;
   const { role } = useRole();
-  const [terms, setTerms] = useState<Term[]>(initialTerms);
+  // Kayitta yalnizca kullanicinin yazdigi metin durur. Hazir terimlerin adi ve tanimi
+  // secili dilden cozulur; duzenlenen terim yazildigi gibi kalir.
+  const [stored, setTerms] = useState<StoredTerm[]>(seedTerms);
+  const terms = useMemo<Term[]>(
+    () =>
+      stored.map((term) => ({
+        ...term,
+        name: term.name ?? tData(`gloss.${term.id}.name`, term.id),
+        definition: term.definition ?? tData(`gloss.${term.id}.def`, ''),
+        relatedModule: tModule({ tData }, term.relatedModule),
+      })),
+    [stored, tData],
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TermCategory | 'All'>('All');
   const [selectedReviewStatus, setSelectedReviewStatus] = useState<ReviewStatus | 'All'>('All');
@@ -95,30 +139,31 @@ export default function TerminologyDictionary() {
   const canManageTerms = role === 'admin' || role === 'superuser';
 
   const checkDuplicate = (name: string, excludeId?: string): string | null => {
-    const normalized = name.trim().toLowerCase();
+    const lower = (text: string) => text.toLocaleLowerCase(locale);
+    const normalized = lower(name.trim());
     if (!normalized) return null;
     const match = terms.find(
-      t => t.id !== excludeId && t.name.toLowerCase() === normalized
+      term => term.id !== excludeId && lower(term.name) === normalized
     );
-    if (match) return `Exact duplicate: "${match.name}" already exists.`;
+    if (match) return t('gloss.dupExact', { name: match.name });
     const similar = terms.find(
-      t => t.id !== excludeId && (
-        t.name.toLowerCase().includes(normalized) ||
-        normalized.includes(t.name.toLowerCase())
-      ) && t.name.toLowerCase() !== normalized
+      term => term.id !== excludeId && (
+        lower(term.name).includes(normalized) ||
+        normalized.includes(lower(term.name))
+      )
     );
-    if (similar) return `Similar term found: "${similar.name}". Please verify this is not a duplicate.`;
+    if (similar) return t('gloss.dupSimilar', { name: similar.name });
     return null;
   };
 
   const filteredTerms = useMemo(() => {
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.toLocaleLowerCase(locale);
     return terms
       .filter((term) => {
         const matchesSearch =
-          term.name.toLowerCase().includes(query) ||
-          term.definition.toLowerCase().includes(query) ||
-          term.relatedModule.toLowerCase().includes(query);
+          term.name.toLocaleLowerCase(locale).includes(query) ||
+          term.definition.toLocaleLowerCase(locale).includes(query) ||
+          term.relatedModule.toLocaleLowerCase(locale).includes(query);
         const matchesCategory =
           selectedCategory === 'All' || term.category === selectedCategory;
         const matchesReview =
@@ -127,15 +172,15 @@ export default function TerminologyDictionary() {
       })
       .sort((a, b) =>
         sortAsc
-          ? a.name.localeCompare(b.name)
-          : b.name.localeCompare(a.name)
+          ? a.name.localeCompare(b.name, locale)
+          : b.name.localeCompare(a.name, locale)
       );
-  }, [terms, searchQuery, selectedCategory, selectedReviewStatus, sortAsc]);
+  }, [terms, searchQuery, selectedCategory, selectedReviewStatus, sortAsc, locale]);
 
-  const availableLetters = useMemo(() => {
-    const letters = new Set(filteredTerms.map((term) => term.name[0].toUpperCase()));
-    return letters;
-  }, [filteredTerms]);
+  const availableLetters = useMemo(
+    () => new Set(filteredTerms.map((term) => indexLetter(term.name, language, locale))),
+    [filteredTerms, language, locale],
+  );
 
   const handleScrollToLetter = (letter: string) => {
     const target = document.getElementById(`term-letter-${letter}`);
@@ -147,13 +192,14 @@ export default function TerminologyDictionary() {
   const handleAddTerm = () => {
     if (!newTerm.name.trim() || !newTerm.definition.trim()) return;
 
-    const exact = terms.find(t => t.name.toLowerCase() === newTerm.name.trim().toLowerCase());
+    const name = newTerm.name.trim().toLocaleLowerCase(locale);
+    const exact = terms.find(term => term.name.toLocaleLowerCase(locale) === name);
     if (exact) {
-      setDuplicateWarning(`Cannot add: "${exact.name}" already exists.`);
+      setDuplicateWarning(t('gloss.cannotAdd', { name: exact.name }));
       return;
     }
 
-    const term: Term = {
+    const term: StoredTerm = {
       id: `t-${Date.now()}`,
       name: newTerm.name.trim(),
       definition: newTerm.definition.trim(),
@@ -184,17 +230,18 @@ export default function TerminologyDictionary() {
     if (!editingTermId || !editForm.name.trim() || !editForm.definition.trim()) return;
 
     const exact = terms.find(
-      t => t.id !== editingTermId && t.name.toLowerCase() === editForm.name.trim().toLowerCase()
+      term => term.id !== editingTermId &&
+        term.name.toLocaleLowerCase(locale) === editForm.name.trim().toLocaleLowerCase(locale)
     );
     if (exact) {
-      setDuplicateWarning(`Cannot rename: "${exact.name}" already exists.`);
+      setDuplicateWarning(t('gloss.cannotRename', { name: exact.name }));
       return;
     }
 
-    setTerms(prev => prev.map(t =>
-      t.id === editingTermId
+    setTerms(prev => prev.map(term =>
+      term.id === editingTermId
         ? {
-            ...t,
+            ...term,
             name: editForm.name.trim(),
             definition: editForm.definition.trim(),
             category: editForm.category,
@@ -202,63 +249,64 @@ export default function TerminologyDictionary() {
             lastUpdated: new Date().toISOString().split('T')[0],
             reviewStatus: 'pending-review' as ReviewStatus,
           }
-        : t
+        : term
     ));
     setEditingTermId(null);
     setDuplicateWarning(null);
   };
 
   const handleApprove = (id: string) => {
-    setTerms(prev => prev.map(t =>
-      t.id === id ? { ...t, reviewStatus: 'approved' as ReviewStatus, lastReviewedBy: role } : t
+    setTerms(prev => prev.map(term =>
+      term.id === id ? { ...term, reviewStatus: 'approved' as ReviewStatus, lastReviewedBy: role } : term
     ));
   };
 
   const groupedTerms = useMemo(() => {
     const groups: Record<string, Term[]> = {};
     filteredTerms.forEach((term) => {
-      const letter = term.name[0].toUpperCase();
+      const letter = indexLetter(term.name, language, locale);
       if (!groups[letter]) groups[letter] = [];
       groups[letter].push(term);
     });
     return groups;
-  }, [filteredTerms]);
+  }, [filteredTerms, language, locale]);
 
-  const sortedLetters = Object.keys(groupedTerms).sort();
+  // Gruplar da secili siralama yonunu izler (Z-A secilince harfler de ters dizilir)
+  const sortedLetters = Object.keys(groupedTerms).sort((a, b) =>
+    sortAsc ? a.localeCompare(b, locale) : b.localeCompare(a, locale),
+  );
 
   return (
     <div className="min-h-screen">
       <Header
         title={t('nav.glossary')}
-        subtitle="Centralized reference for all platform terms and definitions"
+        subtitle={t('gloss.subtitle')}
       />
 
       <div className="p-4 lg:p-6 space-y-6">
-        <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-6 lg:p-8 text-white">
+        <div className="on-primary bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl p-6 lg:p-8 text-white">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <BookOpen className="w-7 h-7" />
-                <h2 className="text-2xl font-bold">SMAP Terminology</h2>
+                <h2 className="text-2xl font-bold">{t('gloss.heroTitle')}</h2>
                 <HelpPopover
-                  text="Browse, search, and manage all platform terms. Admins can add or edit terms — edits go through a review workflow. Use category and status filters to narrow results. Duplicate detection prevents inconsistent terminology."
+                  text={t('gloss.help')}
                   linkTo="/help"
-                  linkLabel="Terminology guide"
+                  linkLabel={t('gloss.helpLink')}
                   position="bottom-right"
                 />
               </div>
               <p className="text-primary-100 max-w-2xl">
-                The authoritative reference for all key UI and domain terms used across
-                the SMAP platform. Accessible to all users for consistent understanding
-                of concepts, metrics, and system components.
+                {t('gloss.heroBody')}
               </p>
             </div>
             <div className="hidden lg:flex items-center gap-3 text-primary-100 text-sm">
-              <span className="bg-white/20 rounded-lg px-3 py-1.5 font-medium">
-                {terms.length} Terms
+              <span className="bg-white/20 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap">
+                {t('gloss.statTerms', { n: terms.length })}
               </span>
-              <span className="bg-white/20 rounded-lg px-3 py-1.5 font-medium">
-                {categories.length} Categories
+              <span className="bg-white/20 rounded-lg px-3 py-1.5 font-medium whitespace-nowrap">
+                {t('gloss.statCategories', { n: categories.length })}
               </span>
             </div>
           </div>
@@ -267,20 +315,20 @@ export default function TerminologyDictionary() {
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="hidden lg:block w-14 flex-shrink-0">
             <div className="sticky top-6 bg-white rounded-xl shadow-card py-2">
-              <nav aria-label="Alphabetical index">
-                {alphabet.map((letter) => {
+              <nav aria-label={t('gloss.index')}>
+                {[...(ALPHABETS[language] ?? DEFAULT_ALPHABET)].map((letter) => {
                   const isAvailable = availableLetters.has(letter);
                   return (
                     <button
                       key={letter}
                       onClick={() => handleScrollToLetter(letter)}
                       disabled={!isAvailable}
-                      className={`w-full py-0.5 text-xs font-medium transition-colors ${
+                      className={`letter-index w-full py-0.5 text-xs font-medium transition-colors ${
                         isAvailable
                           ? 'text-primary-600 hover:bg-primary-50 hover:text-primary-700'
                           : 'text-surface-300 cursor-default'
                       }`}
-                      aria-label={`Jump to letter ${letter}`}
+                      aria-label={t('gloss.jumpTo', { letter })}
                     >
                       {letter}
                     </button>
@@ -297,11 +345,11 @@ export default function TerminologyDictionary() {
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
                   <input
                     type="text"
-                    placeholder="Search terms, definitions, or modules..."
+                    placeholder={t('gloss.searchPlaceholder')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2.5 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    aria-label="Search terminology"
+                    aria-label={t('gloss.searchLabel')}
                   />
                 </div>
 
@@ -313,12 +361,12 @@ export default function TerminologyDictionary() {
                       setSelectedCategory(e.target.value as TermCategory | 'All')
                     }
                     className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    aria-label="Filter by category"
+                    aria-label={t('gloss.filterCategory')}
                   >
-                    <option value="All">All Categories</option>
+                    <option value="All">{t('gloss.allCategories')}</option>
                     {categories.map((cat) => (
                       <option key={cat} value={cat}>
-                        {cat}
+                        {t(`gloss.cat.${cat}`)}
                       </option>
                     ))}
                   </select>
@@ -329,22 +377,22 @@ export default function TerminologyDictionary() {
                       setSelectedReviewStatus(e.target.value as ReviewStatus | 'All')
                     }
                     className="text-sm border border-surface-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    aria-label="Filter by review status"
+                    aria-label={t('gloss.filterStatus')}
                   >
-                    <option value="All">All Statuses</option>
-                    <option value="approved">Approved</option>
-                    <option value="pending-review">Pending Review</option>
-                    <option value="draft">Draft</option>
+                    <option value="All">{t('gloss.allStatuses')}</option>
+                    {reviewStatuses.map((status) => (
+                      <option key={status} value={status}>{t(`gloss.status.${status}`)}</option>
+                    ))}
                   </select>
 
-                  <Tooltip content={sortAsc ? 'Sort Z to A' : 'Sort A to Z'}>
+                  <Tooltip content={t(sortAsc ? 'gloss.sortDesc' : 'gloss.sortAsc')}>
                     <button
                       onClick={() => setSortAsc(!sortAsc)}
                       className="flex items-center gap-1.5 px-3 py-2.5 text-sm border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors text-surface-600"
-                      aria-label={sortAsc ? 'Sort Z to A' : 'Sort A to Z'}
+                      aria-label={t(sortAsc ? 'gloss.sortDesc' : 'gloss.sortAsc')}
                     >
                       <ArrowUpDown className="w-4 h-4" />
-                      <span className="hidden sm:inline">{sortAsc ? 'A-Z' : 'Z-A'}</span>
+                      <span className="hidden sm:inline">{t(sortAsc ? 'gloss.az' : 'gloss.za')}</span>
                     </button>
                   </Tooltip>
 
@@ -360,12 +408,12 @@ export default function TerminologyDictionary() {
                       {showAddForm ? (
                         <>
                           <X className="w-4 h-4" />
-                          Cancel
+                          {t('common.cancel')}
                         </>
                       ) : (
                         <>
                           <Plus className="w-4 h-4" />
-                          Add Term
+                          {t('gloss.add')}
                         </>
                       )}
                     </button>
@@ -377,7 +425,7 @@ export default function TerminologyDictionary() {
             {showAddForm && canManageTerms && (
               <div className="bg-white rounded-xl shadow-card p-5 border-l-4 border-primary-500">
                 <h3 className="text-lg font-semibold text-surface-900 mb-4">
-                  Add New Term
+                  {t('gloss.addTitle')}
                 </h3>
                 {duplicateWarning && (
                   <div className="flex items-center gap-2 p-3 mb-4 rounded-lg border border-amber-200 bg-amber-50">
@@ -388,7 +436,7 @@ export default function TerminologyDictionary() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-surface-700 mb-1">
-                      Term Name
+                      {t('gloss.name')}
                     </label>
                     <input
                       type="text"
@@ -398,12 +446,12 @@ export default function TerminologyDictionary() {
                         setDuplicateWarning(checkDuplicate(e.target.value));
                       }}
                       className="w-full px-3 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      placeholder="Enter term name"
+                      placeholder={t('gloss.namePlaceholder')}
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-surface-700 mb-1">
-                      Category
+                      {t('gloss.category')}
                     </label>
                     <select
                       value={newTerm.category}
@@ -417,14 +465,14 @@ export default function TerminologyDictionary() {
                     >
                       {categories.map((cat) => (
                         <option key={cat} value={cat}>
-                          {cat}
+                          {t(`gloss.cat.${cat}`)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-surface-700 mb-1">
-                      Definition
+                      {t('gloss.definition')}
                     </label>
                     <textarea
                       rows={3}
@@ -433,12 +481,12 @@ export default function TerminologyDictionary() {
                         setNewTerm((prev) => ({ ...prev, definition: e.target.value }))
                       }
                       className="w-full px-3 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
-                      placeholder="Provide a clear, concise definition"
+                      placeholder={t('gloss.definitionPlaceholder')}
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-surface-700 mb-1">
-                      Related Module
+                      {t('gloss.module')}
                     </label>
                     <input
                       type="text"
@@ -450,7 +498,7 @@ export default function TerminologyDictionary() {
                         }))
                       }
                       className="w-full px-3 py-2 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      placeholder="e.g. Dashboard, Digital Twin"
+                      placeholder={t('gloss.modulePlaceholder')}
                     />
                   </div>
                   <div className="flex items-end gap-2">
@@ -462,7 +510,7 @@ export default function TerminologyDictionary() {
                       className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-surface-600 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
-                      Clear Form
+                      {t('gloss.clearForm')}
                     </button>
                     <button
                       onClick={handleAddTerm}
@@ -470,7 +518,7 @@ export default function TerminologyDictionary() {
                       className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Save className="w-4 h-4" />
-                      Save Term
+                      {t('gloss.saveTerm')}
                     </button>
                   </div>
                 </div>
@@ -484,10 +532,10 @@ export default function TerminologyDictionary() {
                     <BookOpen className="w-8 h-8 text-surface-400" />
                   </div>
                   <h3 className="text-lg font-medium text-surface-900">
-                    No terms found
+                    {t('gloss.empty')}
                   </h3>
                   <p className="text-sm text-surface-500 mt-1">
-                    Try adjusting your search query or category filter
+                    {t('gloss.emptyHint')}
                   </p>
                 </div>
               ) : (
@@ -499,8 +547,7 @@ export default function TerminologyDictionary() {
                       </span>
                       <div className="flex-1 h-px bg-surface-200" />
                       <span className="text-xs text-surface-400 font-medium">
-                        {groupedTerms[letter].length}{' '}
-                        {groupedTerms[letter].length === 1 ? 'term' : 'terms'}
+                        {tCount('gloss.termCount', groupedTerms[letter].length)}
                       </span>
                     </div>
 
@@ -517,7 +564,7 @@ export default function TerminologyDictionary() {
                               key={term.id}
                               className="bg-white rounded-xl shadow-card p-5 border-2 border-primary-300"
                             >
-                              <h4 className="text-sm font-semibold text-surface-900 mb-3">Edit Term</h4>
+                              <h4 className="text-sm font-semibold text-surface-900 mb-3">{t('gloss.edit')}</h4>
                               {duplicateWarning && (
                                 <div className="flex items-center gap-2 p-2 mb-3 rounded-lg border border-amber-200 bg-amber-50">
                                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
@@ -533,28 +580,31 @@ export default function TerminologyDictionary() {
                                     setDuplicateWarning(checkDuplicate(e.target.value, term.id));
                                   }}
                                   className="w-full px-2.5 py-1.5 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                                  placeholder="Term name"
+                                  placeholder={t('gloss.name')}
+                                  aria-label={t('gloss.name')}
                                 />
                                 <textarea
                                   rows={3}
                                   value={editForm.definition}
                                   onChange={(e) => setEditForm(prev => ({ ...prev, definition: e.target.value }))}
                                   className="w-full px-2.5 py-1.5 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
-                                  placeholder="Definition"
+                                  placeholder={t('gloss.definition')}
+                                  aria-label={t('gloss.definition')}
                                 />
                                 <select
                                   value={editForm.category}
                                   onChange={(e) => setEditForm(prev => ({ ...prev, category: e.target.value as TermCategory }))}
                                   className="w-full px-2.5 py-1.5 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                                 >
-                                  {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                                  {categories.map(cat => <option key={cat} value={cat}>{t(`gloss.cat.${cat}`)}</option>)}
                                 </select>
                                 <input
                                   type="text"
                                   value={editForm.relatedModule}
                                   onChange={(e) => setEditForm(prev => ({ ...prev, relatedModule: e.target.value }))}
                                   className="w-full px-2.5 py-1.5 text-sm border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                                  placeholder="Related module"
+                                  placeholder={t('gloss.module')}
+                                  aria-label={t('gloss.module')}
                                 />
                                 <div className="flex items-center gap-2 pt-1">
                                   <button
@@ -563,17 +613,17 @@ export default function TerminologyDictionary() {
                                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50"
                                   >
                                     <Save className="w-3.5 h-3.5" />
-                                    Save
+                                    {t('common.save')}
                                   </button>
                                   <button
                                     onClick={() => { setEditingTermId(null); setDuplicateWarning(null); }}
                                     className="px-3 py-1.5 text-xs font-medium text-surface-600 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors"
                                   >
-                                    Cancel
+                                    {t('common.cancel')}
                                   </button>
                                 </div>
                                 <p className="text-xs text-surface-400">
-                                  Edited terms are set to "Pending Review" until approved.
+                                  {t('gloss.editNote')}
                                 </p>
                               </div>
                             </div>
@@ -591,10 +641,11 @@ export default function TerminologyDictionary() {
                               </h4>
                               <div className="flex items-center gap-1.5 flex-shrink-0">
                                 {canManageTerms && (
-                                  <Tooltip content="Edit term">
+                                  <Tooltip content={t('gloss.edit')}>
                                     <button
                                       onClick={() => handleStartEdit(term)}
-                                      className="p-1 text-surface-400 hover:text-primary-600 rounded transition-colors"
+                                      className="btn-inline p-1 text-surface-400 hover:text-primary-600 rounded transition-colors"
+                                      aria-label={`${t('gloss.edit')}: ${term.name}`}
                                     >
                                       <Edit3 className="w-3.5 h-3.5" />
                                     </button>
@@ -603,20 +654,20 @@ export default function TerminologyDictionary() {
                                 <span
                                   className={`px-2.5 py-0.5 text-xs font-medium rounded-full border ${style.bg} ${style.text} ${style.border}`}
                                 >
-                                  {term.category}
+                                  {t(`gloss.cat.${term.category}`)}
                                 </span>
                               </div>
                             </div>
 
                             <div className="flex items-center gap-1.5 mb-3">
                               <StatusIcon className={`w-3.5 h-3.5 ${rStatus.text}`} />
-                              <span className={`text-xs font-medium ${rStatus.text}`}>{rStatus.label}</span>
+                              <span className={`text-xs font-medium ${rStatus.text}`}>{t(`gloss.status.${term.reviewStatus}`)}</span>
                               {canManageTerms && term.reviewStatus === 'pending-review' && (
                                 <button
                                   onClick={() => handleApprove(term.id)}
                                   className="ml-auto text-xs font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full hover:bg-green-100 transition-colors"
                                 >
-                                  Approve
+                                  {t('gloss.approve')}
                                 </button>
                               )}
                             </div>
@@ -647,14 +698,14 @@ export default function TerminologyDictionary() {
             {filteredTerms.length > 0 && (
               <div className="bg-white rounded-xl shadow-card p-4 flex items-center justify-between text-sm text-surface-500">
                 <span>
-                  Showing {filteredTerms.length} of {terms.length} terms
+                  {t('gloss.showing', { shown: filteredTerms.length, total: terms.length })}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <Tag className="w-4 h-4" />
                   <span>
                     {selectedCategory === 'All'
-                      ? 'All categories'
-                      : selectedCategory}
+                      ? t('gloss.allCategories')
+                      : t(`gloss.cat.${selectedCategory}`)}
                   </span>
                 </div>
               </div>

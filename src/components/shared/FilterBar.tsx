@@ -1,5 +1,6 @@
 import { Filter, Calendar, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import AutoRefresh from './AutoRefresh';
 
 interface FilterOption {
@@ -17,28 +18,28 @@ interface FilterBarProps {
 }
 
 export default function FilterBar({
-  timeRanges = [
-    { value: '24h', label: 'Last 24 Hours' },
-    { value: '7d', label: 'Last 7 Days' },
-    { value: '30d', label: 'Last 30 Days' },
-    { value: '90d', label: 'Last 90 Days' },
-  ],
-  productLines = [
-    { value: 'all', label: 'All Lines' },
-    { value: 'line-1', label: 'Line 1' },
-    { value: 'line-2', label: 'Line 2' },
-    { value: 'line-3', label: 'Line 3' },
-  ],
-  products = [
-    { value: 'all', label: 'All Products' },
-    { value: 'prod-a', label: 'Product A' },
-    { value: 'prod-b', label: 'Product B' },
-    { value: 'prod-c', label: 'Product C' },
-  ],
+  timeRanges: customTimeRanges,
+  productLines: customLines,
+  products: customProducts,
   onFilterChange,
   onRefresh,
   showAutoRefresh = true,
 }: FilterBarProps) {
+  const { t } = useLanguage();
+  const timeRanges = customTimeRanges ?? [
+    { value: '24h', label: t('filter.last24h') },
+    { value: '7d', label: t('filter.last7d') },
+    { value: '30d', label: t('filter.last30d') },
+    { value: '90d', label: t('filter.last90d') },
+  ];
+  const productLines = customLines ?? [
+    { value: 'all', label: t('filter.allLines') },
+    ...[1, 2, 3].map((n) => ({ value: `line-${n}`, label: t('filter.line', { n }) })),
+  ];
+  const products = customProducts ?? [
+    { value: 'all', label: t('filter.allProducts') },
+    ...['A', 'B', 'C'].map((id) => ({ value: `prod-${id.toLowerCase()}`, label: t('filter.product', { id }) })),
+  ];
   const [selectedTimeRange, setSelectedTimeRange] = useState('7d');
   const [selectedLine, setSelectedLine] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState('all');
@@ -79,7 +80,7 @@ export default function FilterBar({
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2 text-sm text-surface-600">
           <Filter className="w-4 h-4" />
-          <span className="hidden sm:inline">Filters:</span>
+          <span className="hidden sm:inline">{t('filter.title')}</span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -88,7 +89,7 @@ export default function FilterBar({
               value={selectedTimeRange}
               onChange={(e) => handleFilterChange('timeRange', e.target.value)}
               className="appearance-none pl-8 pr-8 py-1.5 text-sm border border-surface-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
-              aria-label="Time range filter"
+              aria-label={t('filter.timeRangeLabel')}
             >
               {timeRanges.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -105,7 +106,7 @@ export default function FilterBar({
               value={selectedLine}
               onChange={(e) => handleFilterChange('line', e.target.value)}
               className="appearance-none px-3 pr-8 py-1.5 text-sm border border-surface-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
-              aria-label="Production line filter"
+              aria-label={t('filter.lineLabel')}
             >
               {productLines.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -121,7 +122,7 @@ export default function FilterBar({
               value={selectedProduct}
               onChange={(e) => handleFilterChange('product', e.target.value)}
               className="appearance-none px-3 pr-8 py-1.5 text-sm border border-surface-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
-              aria-label="Product filter"
+              aria-label={t('filter.productLabel')}
             >
               {products.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -134,15 +135,14 @@ export default function FilterBar({
 
           <button
             onClick={handleReset}
-            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+            className="btn-inline text-sm text-primary-600 hover:text-primary-700 font-medium"
           >
-            Reset
+            {t('common.reset')}
           </button>
         </div>
       </div>
 
       <div className="flex items-center gap-3 lg:ml-auto">
-
         {showAutoRefresh && (
           <AutoRefresh
             intervalMs={60000}

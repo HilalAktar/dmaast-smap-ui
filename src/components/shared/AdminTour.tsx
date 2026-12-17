@@ -19,7 +19,7 @@ const steps = [
   { icon: Users, titleKey: 'adminTour.step1.title', descKey: 'adminTour.step1.desc' },
   { icon: LayoutGrid, titleKey: 'adminTour.step2.title', descKey: 'adminTour.step2.desc' },
   { icon: ShieldAlert, titleKey: 'adminTour.step3.title', descKey: 'adminTour.step3.desc' },
-];
+] as const;
 
 export default function AdminTour() {
   const [isVisible, setIsVisible] = useState(false);
@@ -66,7 +66,7 @@ export default function AdminTour() {
   const StepIcon = steps[currentStep].icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
         <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-8 text-white relative">
           <button

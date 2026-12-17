@@ -28,10 +28,10 @@ export interface AppPage {
   key: string;
   /** Gezinme yolu */
   path: string;
-  /** Panelde gorunen ad */
+  /** Ingilizce ad; ekranda tModule ile menudeki cevirisi gosterilir (tek ad) */
   label: string;
-  /** Gruplama basligi */
-  group: string;
+  /** Gruplama basligi — cevirisi `admin.group.<ad>` */
+  group: 'Overview' | 'Digital Twins' | 'Decision Support' | 'Support';
   /** pageLayouts kaydi varsa kart duzenlemesi acilir */
   layoutId?: PageId;
   /** Icerigi kasitli bos birakilan modul — kart yapilandirmasi yok */

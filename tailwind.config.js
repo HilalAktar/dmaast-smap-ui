@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  // Koyu tema <html class="dark"> ile acilir (AccessibilityContext, src/theme/theme.ts).
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -58,18 +60,28 @@ export default {
           warning: '#f59e0b',
           info: '#3b82f6',
         },
+        // Notr yuzey olcegi CSS degiskenlerinden okunur (src/index.css). Acik temadaki
+        // degerler eski sabit renklerin aynisi; koyu temada olcek ters cevrilir.
         surface: {
-          50: '#fafafa',
-          100: '#f5f5f5',
-          200: '#e5e5e5',
-          300: '#d4d4d4',
-          400: '#a3a3a3',
-          500: '#737373',
-          600: '#525252',
+          50: 'rgb(var(--surface-50) / <alpha-value>)',
+          100: 'rgb(var(--surface-100) / <alpha-value>)',
+          200: 'rgb(var(--surface-200) / <alpha-value>)',
+          300: 'rgb(var(--surface-300) / <alpha-value>)',
+          400: 'rgb(var(--surface-400) / <alpha-value>)',
+          500: 'rgb(var(--surface-500) / <alpha-value>)',
+          600: 'rgb(var(--surface-600) / <alpha-value>)',
+          700: 'rgb(var(--surface-700) / <alpha-value>)',
+          800: 'rgb(var(--surface-800) / <alpha-value>)',
+          900: 'rgb(var(--surface-900) / <alpha-value>)',
+        },
+        // Temadan bagimsiz renkler: koyu temada da degismez.
+        // ink: modal arka perdesi, tooltip, koyu dugmeler. paper: anahtar (toggle) topuzu.
+        ink: {
           700: '#404040',
           800: '#262626',
           900: '#171717',
         },
+        paper: '#ffffff',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

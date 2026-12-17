@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { GitCompare, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { useChartTheme } from '../../theme/chartTheme';
 
 export interface ComparisonMetric {
   id: string;
@@ -43,6 +44,7 @@ export default function ComparisonView({
   title = 'Current vs. Scenario Comparison',
   showChart = true,
 }: ComparisonViewProps) {
+  const chart = useChartTheme();
   const formatValue = (value: number, format?: string, unit?: string) => {
     if (format === 'currency') {
       return new Intl.NumberFormat('en-US', {
@@ -172,9 +174,9 @@ export default function ComparisonView({
                       layout="vertical"
                       margin={{ top: 5, right: 20, bottom: 5, left: 10 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" horizontal={true} vertical={false} />
-                      <XAxis type="number" tick={{ fontSize: 11 }} stroke="#737373" />
-                      <YAxis dataKey="label" type="category" tick={{ fontSize: 10 }} stroke="#737373" width={80} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} horizontal={true} vertical={false} />
+                      <XAxis type="number" tick={{ fontSize: 11 }} stroke={chart.axis} />
+                      <YAxis dataKey="label" type="category" tick={{ fontSize: 10 }} stroke={chart.axis} width={80} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: 'white',
@@ -184,17 +186,17 @@ export default function ComparisonView({
                         }}
                       />
                       <Legend />
-                      <Bar dataKey="current" fill="#9ca3af" name="Current" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="scenario" fill="#0066b3" name="Scenario" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="current" fill={chart.baseline} name="Current" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="scenario" fill={chart.primary} name="Scenario" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   ) : (
                     <LineChart
                       data={generatedChartData}
                       margin={{ top: 5, right: 20, bottom: 5, left: 10 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#737373" />
-                      <YAxis tick={{ fontSize: 11 }} stroke="#737373" />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke={chart.axis} />
+                      <YAxis tick={{ fontSize: 11 }} stroke={chart.axis} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: 'white',
@@ -207,17 +209,17 @@ export default function ComparisonView({
                       <Line
                         type="monotone"
                         dataKey="current"
-                        stroke="#9ca3af"
+                        stroke={chart.baseline}
                         strokeWidth={2}
-                        dot={{ fill: '#9ca3af', r: 4 }}
+                        dot={{ fill: chart.baseline, r: 4 }}
                         name="Current"
                       />
                       <Line
                         type="monotone"
                         dataKey="scenario"
-                        stroke="#0066b3"
+                        stroke={chart.primary}
                         strokeWidth={2}
-                        dot={{ fill: '#0066b3', r: 4 }}
+                        dot={{ fill: chart.primary, r: 4 }}
                         name="Scenario"
                       />
                     </LineChart>

@@ -296,7 +296,7 @@ export const productionTrendData = [
   { date: 'Fri', actual: 1275, target: 1200 },
   { date: 'Sat', actual: 1150, target: 1200 },
   { date: 'Sun', actual: 1100, target: 1200 },
-];
+] as const;
 
 export const energyConsumptionData = [
   { time: '00:00', line1: 45, line2: 38, line3: 42 },

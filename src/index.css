@@ -5,6 +5,40 @@
 @tailwind utilities;
 
 @layer base {
+  /* Neutral "surface" scale, read by tailwind.config.js as rgb(var(--surface-N)).
+     Light values are the original palette, so the light theme is unchanged.
+     --card is the background behind bg-white (cards, panels, header, sidebar). */
+  :root {
+    --surface-50: 250 250 250;
+    --surface-100: 245 245 245;
+    --surface-200: 229 229 229;
+    --surface-300: 212 212 212;
+    --surface-400: 163 163 163;
+    --surface-500: 115 115 115;
+    --surface-600: 82 82 82;
+    --surface-700: 64 64 64;
+    --surface-800: 38 38 38;
+    --surface-900: 23 23 23;
+    --card: 255 255 255;
+  }
+
+  /* Dark theme: the scale is inverted. Text shades (400-900) reach at least
+     4.5:1 on the card and page backgrounds (WCAG 2.1 AA, ACCESS-401). */
+  .dark {
+    color-scheme: dark;
+    --surface-50: 23 23 23;
+    --surface-100: 18 18 18;
+    --surface-200: 51 51 51;
+    --surface-300: 68 68 68;
+    --surface-400: 138 138 138;
+    --surface-500: 163 163 163;
+    --surface-600: 184 184 184;
+    --surface-700: 212 212 212;
+    --surface-800: 229 229 229;
+    --surface-900: 245 245 245;
+    --card: 28 28 28;
+  }
+
   html {
     font-family: 'Inter', system-ui, sans-serif;
   }
@@ -25,6 +59,18 @@
 }
 
 @layer components {
+  /* Small controls that sit inside a line of text or next to a title: info and
+     help icons, "Reset", "View All". High Contrast and Lite Mode restyle every
+     <button>; these rules keep such controls from being boxed in or stretched. */
+  .btn-inline {
+    position: relative;
+  }
+
+  /* Grey icons are hard to see on the blue page banners */
+  .on-primary .text-surface-400 {
+    @apply text-white;
+  }
+
   .kpi-card {
     @apply bg-white rounded-lg shadow-card transition-shadow duration-200 hover:shadow-card-hover;
     overflow: hidden;
@@ -88,6 +134,14 @@
   .text-truncate {
     @apply overflow-hidden text-ellipsis whitespace-nowrap;
   }
+}
+
+/* Icons keep their size: in a flex row a long label used to squeeze them
+   (a 20px menu icon next to "Decision Knowledge Graph" was drawn at 17px).
+   Outside @layer on purpose: the class comes from lucide-react, so Tailwind does
+   not see it in our source and would drop the rule. */
+svg.lucide {
+  flex-shrink: 0;
 }
 
 ::-webkit-scrollbar {
@@ -204,6 +258,38 @@
   border-color: var(--hc-primary) !important;
 }
 
+/* Inline controls: a 2px box around a 16px icon or a single word leaves no room
+   and hides the content. They are marked by colour and underline instead. */
+.high-contrast button.btn-inline,
+.high-contrast button.letter-index {
+  border: 0 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.high-contrast .letter-index:disabled {
+  text-decoration: none;
+}
+
+/* Rows that open and close (FAQ, troubleshooting) already sit in a bordered list */
+.high-contrast button.btn-row {
+  border-color: transparent !important;
+}
+
+/* Switch: same geometry as without High Contrast, clear on/off states
+   (off: black knob on white, on: white knob on blue) */
+.high-contrast .toggle-switch[aria-checked='false'] {
+  background-color: var(--hc-bg) !important;
+}
+
+.high-contrast .toggle-switch[aria-checked='false'] .toggle-knob {
+  background-color: var(--hc-text) !important;
+}
+
+.high-contrast .on-primary .text-surface-400 {
+  color: #ffffff !important;
+}
+
 /* ── Lite Mode ─────────────────────────────────────────────────────────────── */
 /* HCD-118: Larger text, reduced information density, simpler layouts         */
 
@@ -227,6 +313,11 @@
 .lite-mode .grid-cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .lite-mode .grid-cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 
+.lite-mode .xl\:grid-cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 1023px) {
+  .lite-mode .xl\:grid-cols-5 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+}
+
 /* Preserve 2-col for md+ grids (responsive awareness) */
 @media (min-width: 768px) {
   .lite-mode .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -243,16 +334,41 @@
 
 /* --- Touch targets --- */
 .lite-mode button,
-.lite-mode a[role="button"],
-.lite-mode [role="switch"] {
+.lite-mode a[role="button"] {
   min-height: 40px;
 }
 
-.lite-mode input,
+/* A switch, an inline control and the glossary letter index keep their drawn
+   size. The 40px touch target comes from an invisible ::after instead, so the
+   switch is not stretched and titles next to an info icon do not shift. */
+.lite-mode .toggle-switch,
+.lite-mode .btn-inline,
+.lite-mode .letter-index {
+  min-height: 0;
+}
+
+.lite-mode .toggle-switch::after,
+.lite-mode .btn-inline::after {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  top: 50%;
+  height: max(40px, 2.5rem);
+  transform: translateY(-50%);
+}
+
+.lite-mode input:not([type='checkbox']):not([type='radio']),
 .lite-mode select,
 .lite-mode textarea {
   min-height: 44px;
   font-size: 0.9375rem !important;
+}
+
+.lite-mode input[type='checkbox'],
+.lite-mode input[type='radio'] {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* --- KPI cards: allow content to wrap, remove fixed height --- */
@@ -470,3 +586,208 @@ html[data-font-size="xlarge"] {
 .cb-deuteranopia .bg-red-500.h-full,
 .cb-protanopia  .bg-red-500.h-full,
 .cb-tritanopia  .bg-red-500.h-full  { background-color: var(--cb-danger) !important; }
+
+/* ── Dark Theme ───────────────────────────────────────────────────────────── */
+/* <html class="dark">, chosen in the Accessibility panel (Theme: Light / Dark /
+   System). Never applied together with .high-contrast (src/theme/theme.ts).
+   The surface-* classes follow the variables in @layer base; this block covers
+   what the variables cannot: white backgrounds, coloured tints and text, charts.
+   Text colours below reach at least 4.5:1 on the dark card (ACCESS-401). */
+
+/* Cards, panels, header, sidebar, inputs */
+.dark .bg-white,
+.dark .hover\:bg-white:hover,
+.dark .kpi-card,
+.dark .card-panel {
+  background-color: rgb(var(--card));
+}
+
+.dark .shadow-card,
+.dark .kpi-card,
+.dark .card-panel {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+.dark .kpi-card:hover,
+.dark .hover\:shadow-card-hover:hover {
+  box-shadow: 0 4px 8px -2px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* Focus ring and ring offsets */
+.dark *:focus-visible {
+  outline-color: #66a5e0;
+}
+
+.dark *,
+.dark ::before,
+.dark ::after {
+  --tw-ring-offset-color: rgb(var(--card));
+}
+
+/* Coloured tints (status panels, chips, selected items): translucent over the card */
+.dark .bg-primary-50,
+.dark .hover\:bg-primary-50:hover,
+.dark .nav-item-active          { background-color: rgb(51 135 214 / 0.14); }
+.dark .bg-primary-50\/50        { background-color: rgb(51 135 214 / 0.08); }
+.dark .bg-primary-100           { background-color: rgb(51 135 214 / 0.22); }
+
+.dark .bg-red-50,
+.dark .hover\:bg-red-50:hover   { background-color: rgb(239 68 68 / 0.10); }
+.dark .bg-red-50\/40            { background-color: rgb(239 68 68 / 0.06); }
+.dark .bg-red-100               { background-color: rgb(239 68 68 / 0.16); }
+
+.dark .bg-amber-50,
+.dark .hover\:bg-amber-50:hover { background-color: rgb(245 158 11 / 0.10); }
+.dark .bg-amber-50\/40          { background-color: rgb(245 158 11 / 0.06); }
+.dark .bg-amber-100,
+.dark .hover\:bg-amber-100:hover { background-color: rgb(245 158 11 / 0.16); }
+
+.dark .bg-green-50              { background-color: rgb(34 197 94 / 0.10); }
+.dark .bg-green-100,
+.dark .hover\:bg-green-100:hover { background-color: rgb(34 197 94 / 0.16); }
+.dark .bg-green-200,
+.dark .hover\:bg-green-200:hover { background-color: rgb(34 197 94 / 0.24); }
+
+.dark .bg-blue-50               { background-color: rgb(59 130 246 / 0.10); }
+.dark .bg-blue-100              { background-color: rgb(59 130 246 / 0.16); }
+.dark .bg-teal-50               { background-color: rgb(20 184 166 / 0.10); }
+.dark .bg-teal-100              { background-color: rgb(20 184 166 / 0.16); }
+.dark .bg-rose-50               { background-color: rgb(244 63 94 / 0.10); }
+.dark .bg-rose-100              { background-color: rgb(244 63 94 / 0.16); }
+.dark .bg-sky-100               { background-color: rgb(14 165 233 / 0.16); }
+.dark .bg-emerald-100           { background-color: rgb(16 185 129 / 0.16); }
+.dark .bg-cyan-100              { background-color: rgb(6 182 212 / 0.16); }
+.dark .bg-orange-100            { background-color: rgb(249 115 22 / 0.16); }
+
+/* KPI cluster chips */
+.dark .bg-delivery-light        { background-color: rgb(59 130 246 / 0.16); }
+.dark .bg-cost-light            { background-color: rgb(245 158 11 / 0.16); }
+.dark .bg-stock-light           { background-color: rgb(16 185 129 / 0.16); }
+.dark .bg-resource-light        { background-color: rgb(139 92 246 / 0.18); }
+.dark .bg-energy-light          { background-color: rgb(236 72 153 / 0.16); }
+
+/* Coloured text: dark shades become light shades of the same hue */
+.dark .text-primary-400,
+.dark .text-primary-500,
+.dark .text-primary-600,
+.dark .nav-item-active          { color: #66a5e0; }
+.dark .text-primary-700,
+.dark .text-primary-800         { color: #99c3eb; }
+
+.dark .text-red-500,
+.dark .text-red-600             { color: #f87171; }
+.dark .text-red-700,
+.dark .text-red-800             { color: #fca5a5; }
+
+.dark .text-amber-500,
+.dark .text-amber-600           { color: #fbbf24; }
+.dark .text-amber-700,
+.dark .text-amber-800           { color: #fcd34d; }
+
+.dark .text-green-500,
+.dark .text-green-600           { color: #4ade80; }
+.dark .text-green-700,
+.dark .text-green-800           { color: #86efac; }
+
+.dark .text-blue-500,
+.dark .text-blue-600            { color: #60a5fa; }
+.dark .text-blue-700,
+.dark .text-blue-800            { color: #93c5fd; }
+
+.dark .text-teal-600            { color: #2dd4bf; }
+.dark .text-teal-700            { color: #5eead4; }
+.dark .text-rose-700            { color: #fda4af; }
+.dark .text-sky-700             { color: #7dd3fc; }
+.dark .text-orange-700          { color: #fdba74; }
+.dark .text-emerald-700         { color: #6ee7b7; }
+.dark .text-cyan-700            { color: #67e8f9; }
+
+.dark .text-delivery-dark       { color: #93c5fd; }
+.dark .text-cost-dark           { color: #fcd34d; }
+.dark .text-stock-dark          { color: #6ee7b7; }
+.dark .text-resource-dark       { color: #c4b5fd; }
+.dark .text-energy-dark         { color: #f9a8d4; }
+
+/* Light coloured borders */
+.dark .border-primary-200       { border-color: rgb(51 135 214 / 0.40); }
+.dark .border-primary-300       { border-color: rgb(51 135 214 / 0.60); }
+.dark .border-red-200           { border-color: rgb(239 68 68 / 0.35); }
+.dark .border-amber-200         { border-color: rgb(245 158 11 / 0.35); }
+.dark .border-green-200         { border-color: rgb(34 197 94 / 0.35); }
+.dark .border-blue-200          { border-color: rgb(59 130 246 / 0.35); }
+.dark .border-teal-200          { border-color: rgb(20 184 166 / 0.35); }
+.dark .border-rose-200          { border-color: rgb(244 63 94 / 0.35); }
+
+/* Badges */
+.dark .badge-critical { background-color: rgb(239 68 68 / 0.16);  color: #fca5a5; }
+.dark .badge-warning  { background-color: rgb(245 158 11 / 0.16); color: #fcd34d; }
+.dark .badge-success  { background-color: rgb(34 197 94 / 0.16);  color: #86efac; }
+.dark .badge-info     { background-color: rgb(59 130 246 / 0.16); color: #93c5fd; }
+
+/* Charts (Recharts). Series, axis and grid colours come from src/theme/chartTheme.ts;
+   the tooltip box and the hover highlight are styled here. */
+.dark .recharts-default-tooltip {
+  background-color: rgb(var(--card)) !important;
+  border-color: rgb(var(--surface-300)) !important;
+  color: rgb(var(--surface-800));
+}
+
+.dark rect.recharts-tooltip-cursor,
+.dark .recharts-rectangle.recharts-tooltip-cursor {
+  fill: rgb(255 255 255 / 0.06);
+}
+
+.dark path.recharts-tooltip-cursor {
+  stroke: rgb(var(--surface-300));
+}
+
+/* Color-blind palettes on the dark theme: tints become translucent and text
+   gets its own lighter shade. Solid fills keep the palettes defined above. */
+.dark.cb-deuteranopia {
+  --cb-success-light: rgb(0 119 187 / 0.22);
+  --cb-danger-light:  rgb(238 119 0 / 0.18);
+  --cb-warning-light: rgb(245 196 0 / 0.16);
+  --cb-info-light:    rgb(59 130 246 / 0.16);
+  --cb-success-text:  #6cb8ec;
+  --cb-danger-text:   #ffad5c;
+  --cb-warning-text:  #f5c400;
+  --cb-info-text:     #60a5fa;
+}
+
+.dark.cb-protanopia {
+  --cb-success-light: rgb(0 119 187 / 0.22);
+  --cb-danger-light:  rgb(221 170 51 / 0.18);
+  --cb-warning-light: rgb(170 51 119 / 0.25);
+  --cb-info-light:    rgb(51 187 238 / 0.16);
+  --cb-success-text:  #6cb8ec;
+  --cb-danger-text:   #ecc76a;
+  --cb-warning-text:  #e38bbd;
+  --cb-info-text:     #33bbee;
+}
+
+.dark.cb-tritanopia {
+  --cb-success-light: rgb(0 153 136 / 0.22);
+  --cb-danger-light:  rgb(204 51 17 / 0.22);
+  --cb-warning-light: rgb(238 51 119 / 0.20);
+  --cb-info-light:    rgb(51 34 136 / 0.35);
+  --cb-success-text:  #4fd1c0;
+  --cb-danger-text:   #f2876e;
+  --cb-warning-text:  #f585ad;
+  --cb-info-text:     #9d8fe6;
+}
+
+.dark:is(.cb-deuteranopia, .cb-protanopia, .cb-tritanopia) :is(.text-green-500, .text-green-600, .badge-success) {
+  color: var(--cb-success-text) !important;
+}
+
+.dark:is(.cb-deuteranopia, .cb-protanopia, .cb-tritanopia) :is(.text-red-500, .text-red-600, .badge-critical) {
+  color: var(--cb-danger-text) !important;
+}
+
+.dark:is(.cb-deuteranopia, .cb-protanopia, .cb-tritanopia) :is(.text-amber-600, .text-amber-700, .badge-warning) {
+  color: var(--cb-warning-text) !important;
+}
+
+.dark:is(.cb-deuteranopia, .cb-protanopia, .cb-tritanopia) .text-blue-600 {
+  color: var(--cb-info-text) !important;
+}

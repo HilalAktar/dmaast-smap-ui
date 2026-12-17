@@ -127,13 +127,17 @@ function loadSession(users: DemoUser[]): DemoUser | null {
   }
 }
 
+/** Hata KODU doner; metni gosteren ekran `auth.<kod>` ile secili dile cevirir. */
+export type AuthError = 'unknownUser' | 'wrongPassword' | 'nameTaken' | 'nameRequired' | 'passwordRequired';
+export type AuthResult = { ok: true } | { ok: false; error: AuthError };
+
 interface AuthContextType {
   users: DemoUser[];
   currentUser: DemoUser | null;
-  login: (username: string, password: string) => { ok: boolean; error?: string };
+  login: (username: string, password: string) => AuthResult;
   logout: () => void;
   /** Admin paneli icin — yalnizca cagiranin kendi firmasi filtrelenmelidir */
-  createUser: (user: DemoUser) => { ok: boolean; error?: string };
+  createUser: (user: DemoUser) => AuthResult;
   updateUser: (username: string, patch: Partial<DemoUser>) => void;
   deleteUser: (username: string) => void;
   resetUsers: () => void;
@@ -146,12 +150,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<DemoUser | null>(() => loadSession(loadUsers()));
 
   const login = useCallback(
-    (username: string, password: string) => {
+    (username: string, password: string): AuthResult => {
       const u = users.find(
         (x) => x.username.toLowerCase() === username.trim().toLowerCase(),
       );
-      if (!u) return { ok: false, error: 'Unknown user name.' };
-      if (u.password !== password) return { ok: false, error: 'Incorrect password.' };
+      if (!u) return { ok: false, error: 'unknownUser' };
+      if (u.password !== password) return { ok: false, error: 'wrongPassword' };
       localStorage.setItem(SESSION_KEY, u.username);
       setCurrentUser(u);
       return { ok: true };
@@ -171,13 +175,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createUser = useCallback(
-    (user: DemoUser) => {
+    (user: DemoUser): AuthResult => {
       const exists = users.some(
         (u) => u.username.toLowerCase() === user.username.trim().toLowerCase(),
       );
-      if (exists) return { ok: false, error: 'That user name is already taken.' };
-      if (!user.username.trim()) return { ok: false, error: 'User name is required.' };
-      if (!user.password) return { ok: false, error: 'Password is required.' };
+      if (exists) return { ok: false, error: 'nameTaken' };
+      if (!user.username.trim()) return { ok: false, error: 'nameRequired' };
+      if (!user.password) return { ok: false, error: 'passwordRequired' };
       const next = [...users, { ...user, username: user.username.trim() }];
       setUsers(next);
       persistUsers(next);

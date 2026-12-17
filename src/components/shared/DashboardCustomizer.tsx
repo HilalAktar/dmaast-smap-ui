@@ -127,7 +127,7 @@ export default function DashboardCustomizer({ widgets, onSave, storageKey }: Das
       </Tooltip>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-surface-200">
               <h2 className="text-lg font-semibold text-surface-900">Customize Dashboard</h2>

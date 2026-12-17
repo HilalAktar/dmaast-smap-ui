@@ -10,7 +10,7 @@ export default function SustainabilityDT() {
       icon={Leaf}
       title={t('nav.sustainability')}
       heading={t('nav.sustainability')}
-      reason="Planned — environmental indicators (energy, carbon, water, waste) require MES/SCADA/IoT sources outside the current ERP integration scope."
+      reason={t('planned.sustainability.reason')}
     />
   );
 }

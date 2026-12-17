@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Clock } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Header from '../layout/Header';
 
 interface PlannedModuleProps {
@@ -27,9 +28,10 @@ export default function PlannedModule({
   reason,
   icon: Icon = Clock,
 }: PlannedModuleProps) {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen">
-      <Header title={title} subtitle="Planned module" />
+      <Header title={title} subtitle={t('common.plannedModule')} />
 
       <div className="flex items-center justify-center px-6 py-24">
         <div className="max-w-xl text-center">
@@ -38,7 +40,7 @@ export default function PlannedModule({
           </div>
 
           <span className="mt-6 inline-block rounded-full border border-surface-300 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-surface-500">
-            Planned
+            {t('common.planned')}
           </span>
 
           <h2 className="mt-4 text-xl font-semibold text-surface-900">{heading}</h2>

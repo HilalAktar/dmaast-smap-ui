@@ -17,6 +17,9 @@ import KpiCard from '../../components/shared/KpiCard';
 import ExportPanel from '../../components/shared/ExportPanel';
 import { getVisibleKpis } from '../../data/pageLayouts';
 import { usePageLayout } from '../../hooks/usePageLayout';
+import { useChartTheme } from '../../theme/chartTheme';
+import { useLanguage } from '../../contexts/LanguageContext';
+import type { MessageKey } from '../../i18n/translate';
 import { productionTrendData } from '../../data/mockData';
 
 /* ---------------------------------------------------------------------------
@@ -37,44 +40,49 @@ import { productionTrendData } from '../../data/mockData';
  * ------------------------------------------------------------------------- */
 
 interface SourceLeg {
-  label: string;
+  labelKey: MessageKey;
   /** Bugun bagli mi — ERP ihracindan hesaplanabiliyor mu */
   connected: boolean;
   /** Arkasindaki gercek tablo/alan */
   source: string;
-  note: string;
+  noteKey: MessageKey;
+  /** Nottaki olculmus sayilar; `Pct` ile biten yuzdedir */
+  noteValues?: Record<string, number>;
 }
 
 const OEE_LEGS: SourceLeg[] = [
   {
-    label: 'Availability',
+    labelKey: 'mfg.legAvailability',
     connected: false,
     source: 'unit_states — modes.production vs modes.maintenance / changeover',
-    note: 'Arrives with the equipment stream (Kafka). Not present in the ERP extract.',
+    noteKey: 'mfg.noteAvailability',
   },
   {
-    label: 'Performance',
+    labelKey: 'mfg.legPerformance',
     connected: true,
     source: 'JPB · POINT.TPSPASSE against GAMME planned time',
-    note: 'Computable today from the shopfloor time tracking.',
+    noteKey: 'mfg.notePerformance',
   },
   {
-    label: 'Quality',
+    labelKey: 'mfg.legQuality',
     connected: true,
     source: 'JPB · POINT.NBPIEABIME / NBPIE · CtrlCommande.TypeDefaut',
-    note: 'Computable today: 595,785 damaged of 1,025,229,565 produced (0.058%).',
+    noteKey: 'mfg.noteQuality',
+    noteValues: { damaged: 595785, produced: 1025229565, pct: 0.058 },
   },
 ];
 
 /** PackML UnitMode'lari — unit_states.modes altindaki dort mod */
 const UNIT_MODES: SourceLeg[] = [
-  { label: 'Production', connected: false, source: 'unit_states.modes.production', note: 'Normal production mode.' },
-  { label: 'Maintenance', connected: false, source: 'unit_states.modes.maintenance', note: 'Equipment under maintenance.' },
-  { label: 'Manual', connected: false, source: 'unit_states.modes.manual', note: 'Run under manual control.' },
-  { label: 'Changeover', connected: false, source: 'unit_states.modes.changeover', note: 'Fixtures / components being changed.' },
+  { labelKey: 'mfg.modeProduction', connected: false, source: 'unit_states.modes.production', noteKey: 'mfg.noteModeProduction' },
+  { labelKey: 'mfg.modeMaintenance', connected: false, source: 'unit_states.modes.maintenance', noteKey: 'mfg.noteModeMaintenance' },
+  { labelKey: 'mfg.modeManual', connected: false, source: 'unit_states.modes.manual', noteKey: 'mfg.noteModeManual' },
+  { labelKey: 'mfg.modeChangeover', connected: false, source: 'unit_states.modes.changeover', noteKey: 'mfg.noteModeChangeover' },
 ];
 
 function SourceLegRow({ leg }: { leg: SourceLeg }) {
+  const { t, formatPercent } = useLanguage();
+  const { pct, ...counts } = leg.noteValues ?? {};
   return (
     <div className="flex items-start gap-3 border-b border-surface-100 py-3 last:border-b-0">
       <span
@@ -84,7 +92,7 @@ function SourceLegRow({ leg }: { leg: SourceLeg }) {
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="font-medium text-surface-900">{leg.label}</span>
+          <span className="font-medium text-surface-900">{t(leg.labelKey)}</span>
           <span
             className={`rounded-full px-2 py-0.5 text-xs font-medium ${
               leg.connected
@@ -92,11 +100,11 @@ function SourceLegRow({ leg }: { leg: SourceLeg }) {
                 : 'bg-surface-100 text-surface-500 border border-surface-200'
             }`}
           >
-            {leg.connected ? 'source available' : 'awaiting stream'}
+            {t(leg.connected ? 'mfg.sourceAvailable' : 'mfg.awaitingStream')}
           </span>
         </div>
-        <p className="mt-0.5 text-sm text-surface-600">{leg.note}</p>
-        <p className="mt-1 font-mono text-xs text-surface-400">{leg.source}</p>
+        <p className="mt-0.5 text-sm text-surface-600">{t(leg.noteKey, pct === undefined ? counts : { ...counts, pct: formatPercent(pct) })}</p>
+        <p className="mt-1 font-mono text-xs text-surface-400 break-words">{leg.source}</p>
       </div>
     </div>
   );
@@ -109,10 +117,10 @@ function SourceLegRow({ leg }: { leg: SourceLeg }) {
  * Bu kart uydurma sayi TASIMAZ; asagidaki adetler ham veriden sayilmistir.
  * ------------------------------------------------------------------------- */
 const MATERIAL_READINESS = [
-  { label: 'Completely Issued', count: 760, bar: 'bg-green-500' },
-  { label: 'Partially Issued', count: 208, bar: 'bg-amber-500' },
-  { label: 'Not Reserved', count: 2, bar: 'bg-red-500' },
-];
+  { labelKey: 'mfg.matCompletelyIssued', count: 760, bar: 'bg-green-500' },
+  { labelKey: 'mfg.matPartiallyIssued', count: 208, bar: 'bg-amber-500' },
+  { labelKey: 'mfg.matNotReserved', count: 2, bar: 'bg-red-500' },
+] as const;
 const MATERIAL_READINESS_TOTAL = MATERIAL_READINESS.reduce((s, x) => s + x.count, 0);
 
 /* ---------------------------------------------------------------------------
@@ -130,23 +138,26 @@ const ACTUAL_VS_PLANNED = [
 ];
 
 const cycleTimeData = [
-  { station: 'Station 1', actual: 42, target: 45 },
-  { station: 'Station 2', actual: 38, target: 40 },
-  { station: 'Station 3', actual: 55, target: 50 },
-  { station: 'Station 4', actual: 32, target: 35 },
-  { station: 'Station 5', actual: 48, target: 45 },
+  { station: 1, actual: 42, target: 45 },
+  { station: 2, actual: 38, target: 40 },
+  { station: 3, actual: 55, target: 50 },
+  { station: 4, actual: 32, target: 35 },
+  { station: 5, actual: 48, target: 45 },
 ];
 
 export default function ManufacturingDT() {
+  const chart = useChartTheme();
+  const { t, formatNumber, formatPercent, formatValue } = useLanguage();
   const layout = usePageLayout('manufacturing');
   const visibleKpis = getVisibleKpis(layout.items);
-  const showCharts = layout.isVisible('production-output');
+  const trendData = productionTrendData.map((d) => ({ ...d, date: t(`day.${d.date}`) }));
+  const stationData = cycleTimeData.map((d) => ({ ...d, station: t('mfg.station', { n: d.station }) }));
 
   return (
     <div className="min-h-screen">
       <Header
-        title="Manufacturing Digital Twin"
-        subtitle="Real-time production monitoring and equipment status"
+        title={t('mfg.title')}
+        subtitle={t('mfg.subtitle')}
       />
       <div className="flex items-center justify-between bg-white border-b border-surface-200">
         <div className="flex-1 min-w-0">
@@ -154,7 +165,7 @@ export default function ManufacturingDT() {
         </div>
         <div className="pr-4 flex-shrink-0">
           <ExportPanel
-            reportTitle="Manufacturing Digital Twin Analysis Report"
+            reportTitle={t('mfg.exportReport')}
             onExport={(format, sections) => console.log('Exporting:', format, sections)}
           />
         </div>
@@ -173,29 +184,25 @@ export default function ManufacturingDT() {
           </div>
         )}
 
-        {showCharts && (
-        <div className="grid grid-cols-3 gap-6">
-          {layout.isVisible('production-output') && (
-          <div className="col-span-3 bg-white rounded-xl shadow-card p-5">
-            <h3 className="font-semibold text-surface-900 mb-4">Production Output</h3>
+        {layout.isVisible('production-output') && (
+          <div className="bg-white rounded-xl shadow-card p-5">
+            <h3 className="font-semibold text-surface-900 mb-4">{t('mfg.productionOutput')}</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={productionTrendData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12 }} stroke="#737373" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#737373" />
-                  <Tooltip />
+                <LineChart data={trendData} margin={{ top: 10, right: 24, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="date" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                  <YAxis tick={{ fontSize: 12 }} stroke={chart.axis} tickFormatter={formatValue} />
+                  <Tooltip formatter={formatValue} />
                   <Legend />
-                  <Line type="monotone" dataKey="actual" stroke="#0066b3" strokeWidth={2} name="Actual">
-                  <LabelList dataKey="actual" position="top" fontSize={10} fill="#0066b3" offset={8} />
+                  <Line type="monotone" dataKey="actual" stroke={chart.primary} strokeWidth={2} name={t('dt.actual')}>
+                  <LabelList dataKey="actual" position="top" formatter={formatValue} fontSize={10} fill={chart.primary} offset={8} />
                 </Line>
-                  <Line type="monotone" dataKey="target" stroke="#d4d4d4" strokeWidth={2} strokeDasharray="5 5" name="Target" />
+                  <Line type="monotone" dataKey="target" stroke={chart.target} strokeWidth={2} strokeDasharray="5 5" name={t('dt.target')} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
-          )}
-        </div>
         )}
 
         {/* KAM — Material Readiness. Rakamlar KAM IFS ihracindan OLCULDU
@@ -203,17 +210,16 @@ export default function ManufacturingDT() {
         {/* OEE — KPI tablolarinda tanimli (KAM: IDE · JPB: kendi). Deger yok, kaynak var. */}
         {layout.isVisible('oee-breakdown') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="font-semibold text-surface-900">OEE — Availability × Performance × Quality</h3>
-            <span className="text-xs text-surface-400">KPI defined by IDE (KAM) and JPB</span>
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 className="font-semibold text-surface-900">{t('mfg.oeeTitle')}</h3>
+            <span className="text-xs text-surface-400">{t('mfg.oeeKpiBy')}</span>
           </div>
           <p className="mb-3 text-sm text-surface-500">
-            No value is shown until every leg has a connected source. Two of the three are computable
-            from the current data; Availability arrives with the equipment stream.
+            {t('mfg.oeeDesc')}
           </p>
           <div>
             {OEE_LEGS.map((leg) => (
-              <SourceLegRow key={leg.label} leg={leg} />
+              <SourceLegRow key={leg.labelKey} leg={leg} />
             ))}
           </div>
         </div>
@@ -222,20 +228,19 @@ export default function ManufacturingDT() {
         {/* Makine durumu — unit_states PackML modlari. */}
         {layout.isVisible('machine-status') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <div className="mb-1 flex items-center justify-between">
-            <h3 className="font-semibold text-surface-900">Machine Status</h3>
+          <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 className="font-semibold text-surface-900">{t('mfg.machineStatus')}</h3>
             <span className="text-xs text-surface-400">unit_states · PackML</span>
           </div>
           <p className="mb-3 text-sm text-surface-500">
-            Per-unit state summary. The ERP extract carries no machine identity or downtime, so this
-            view lists the four UnitModes it will be built from once the stream is connected.
+            {t('mfg.machineStatusDesc')}
           </p>
           <div>
             {UNIT_MODES.map((mode) => (
-              <SourceLegRow key={mode.label} leg={mode} />
+              <SourceLegRow key={mode.labelKey} leg={mode} />
             ))}
           </div>
-          <p className="mt-3 font-mono text-xs text-surface-400">
+          <p className="mt-3 font-mono text-xs text-surface-400 break-words">
             KAM · unit_states — unit_name / unit_id / window_start / duration / modes / throttled / raw_states
           </p>
         </div>
@@ -243,38 +248,40 @@ export default function ManufacturingDT() {
 
         {layout.isVisible('material-readiness') && (
           <div className="bg-white rounded-xl shadow-card p-5">
-            <div className="flex items-baseline justify-between mb-1">
-              <h3 className="font-semibold text-surface-900">Material Readiness</h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-1">
+              <h3 className="font-semibold text-surface-900">{t('mfg.materialReadiness')}</h3>
               <span className="text-xs text-surface-400">
-                Source: Shop Orders · Material Summary Status
+                {t('common.sourceOf', { source: 'Shop Orders · Material Summary Status' })}
               </span>
             </div>
             <p className="text-sm text-surface-500 mb-4">
-              Material issue state across open and closed shop orders.
+              {t('mfg.materialReadinessDesc')}
             </p>
 
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-100">
               {MATERIAL_READINESS.map((s) => (
                 <div
-                  key={s.label}
+                  key={s.labelKey}
                   className={s.bar}
                   style={{ width: `${(s.count / MATERIAL_READINESS_TOTAL) * 100}%` }}
-                  title={`${s.label}: ${s.count}`}
+                  title={`${t(s.labelKey)}: ${formatNumber(s.count)}`}
                 />
               ))}
             </div>
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
               {MATERIAL_READINESS.map((s) => (
-                <div key={s.label} className="rounded-lg border border-surface-200 p-3">
+                <div key={s.labelKey} className="rounded-lg border border-surface-200 p-3">
                   <div className="flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full ${s.bar}`} />
-                    <span className="text-sm text-surface-600">{s.label}</span>
+                    <span className="text-sm text-surface-600">{t(s.labelKey)}</span>
                   </div>
-                  <p className="mt-1 text-2xl font-semibold text-surface-900">{s.count}</p>
+                  <p className="mt-1 text-2xl font-semibold text-surface-900">{formatNumber(s.count)}</p>
                   <p className="text-xs text-surface-500">
-                    {((s.count / MATERIAL_READINESS_TOTAL) * 100).toFixed(1)}% of{' '}
-                    {MATERIAL_READINESS_TOTAL}
+                    {t('mfg.pctOfTotal', {
+                      pct: formatPercent(Math.round((s.count / MATERIAL_READINESS_TOTAL) * 1000) / 10),
+                      total: MATERIAL_READINESS_TOTAL,
+                    })}
                   </p>
                 </div>
               ))}
@@ -287,23 +294,23 @@ export default function ManufacturingDT() {
             operasyonlar (LIVRA, OUV*) disarida birakildi — sapma anlamsiz olurdu. */}
         {layout.isVisible('actual-vs-planned-hours') && (
           <div className="bg-white rounded-xl shadow-card p-5">
-            <div className="flex items-baseline justify-between mb-1">
-              <h3 className="font-semibold text-surface-900">Actual vs Planned Hours</h3>
-              <span className="text-xs text-surface-400">Source: Routing · GA_NBH / GA_NBHR</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-1">
+              <h3 className="font-semibold text-surface-900">{t('mfg.actualVsPlanned')}</h3>
+              <span className="text-xs text-surface-400">{t('common.sourceOf', { source: 'Routing · GA_NBH / GA_NBHR' })}</span>
             </div>
             <p className="text-sm text-surface-500 mb-4">
-              Recorded hours against routing standard, by operation phase.
+              {t('mfg.actualVsPlannedDesc')}
             </p>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ACTUAL_VS_PLANNED}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis dataKey="phase" tick={{ fontSize: 12 }} stroke="#737373" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#737373" />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="phase" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                  <YAxis tick={{ fontSize: 12 }} stroke={chart.axis} tickFormatter={formatValue} />
+                  <Tooltip formatter={formatValue} />
                   <Legend />
-                  <Bar dataKey="planned" fill="#a3a3a3" name="Planned" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="actual" fill="#0066b3" name="Actual" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="planned" fill={chart.muted} name={t('dt.planned')} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="actual" fill={chart.primary} name={t('dt.actual')} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -312,19 +319,19 @@ export default function ManufacturingDT() {
 
         {layout.isVisible('cycle-time-analysis') && (
         <div className="bg-white rounded-xl shadow-card p-5">
-          <h3 className="font-semibold text-surface-900 mb-4">Cycle Time Analysis</h3>
+          <h3 className="font-semibold text-surface-900 mb-4">{t('mfg.cycleTime')}</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cycleTimeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                <XAxis dataKey="station" tick={{ fontSize: 12 }} stroke="#737373" />
-                <YAxis tick={{ fontSize: 12 }} stroke="#737373" />
-                <Tooltip />
+              <BarChart data={stationData}>
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="station" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                <YAxis tick={{ fontSize: 12 }} stroke={chart.axis} tickFormatter={formatValue} />
+                <Tooltip formatter={formatValue} />
                 <Legend />
-                <Bar dataKey="actual" fill="#0066b3" name="Actual (sec)" radius={[4, 4, 0, 0]}>
-                <LabelList dataKey="actual" position="top" fontSize={10} fill="#333" />
+                <Bar dataKey="actual" fill={chart.primary} name={t('mfg.actualSec')} radius={[4, 4, 0, 0]}>
+                <LabelList dataKey="actual" position="top" formatter={formatValue} fontSize={10} fill={chart.label} />
               </Bar>
-                <Bar dataKey="target" fill="#d4d4d4" name="Target (sec)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="target" fill={chart.target} name={t('mfg.targetSec')} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

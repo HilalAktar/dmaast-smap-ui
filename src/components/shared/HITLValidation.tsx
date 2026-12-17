@@ -210,7 +210,7 @@ export function ConfirmationDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
       <div
         className="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6"
         role="dialog"

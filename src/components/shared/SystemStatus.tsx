@@ -33,11 +33,11 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
   }, []);
 
   const subsystems = [
-    { name: 'Manufacturing DT', status: 'online' as SystemHealth },
-    { name: 'Logistics DT', status: 'online' as SystemHealth },
-    { name: 'MO-DSS Engine', status: health },
-    { name: 'Knowledge Graph', status: 'online' as SystemHealth },
-    { name: 'Data Pipeline', status: health === 'critical' ? 'warning' as SystemHealth : 'online' as SystemHealth },
+    { name: t('nav.manufacturing'), status: 'online' as SystemHealth },
+    { name: t('nav.logistics'), status: 'online' as SystemHealth },
+    { name: t('status.moDssEngine'), status: health },
+    { name: t('status.knowledgeGraph'), status: 'online' as SystemHealth },
+    { name: t('status.dataPipeline'), status: health === 'critical' ? 'warning' as SystemHealth : 'online' as SystemHealth },
   ];
 
   return (
@@ -70,13 +70,13 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
               return (
                 <div key={system.name} className="px-4 py-1.5 flex items-center justify-between">
                   <span className="text-sm text-surface-600">{system.name}</span>
-                  <span className={`w-2 h-2 ${sysConfig.bgColor} rounded-full`} />
+                  <span className={`w-2 h-2 ${sysConfig.bgColor} rounded-full`} role="img" aria-label={sysConfig.label} title={sysConfig.label} />
                 </div>
               );
             })}
           </div>
           <div className="px-4 py-2 border-t border-surface-100">
-            <p className="text-xs text-surface-500">Last updated: Just now</p>
+            <p className="text-xs text-surface-500">{t('status.lastUpdated', { time: t('time.justNow') })}</p>
           </div>
         </div>
       )}

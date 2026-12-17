@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import { Bell, Search, ChevronDown, RefreshCw, Globe2, ShieldCheck } from 'lucide-react';
+import { Bell, Search, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getCompanyAlerts } from '../../data/alerts';
 import {
@@ -10,6 +9,7 @@ import {
 } from '../../contexts/CompanyContext';
 import { useAuth, isGlobalAdmin } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LanguageMenu from '../shared/LanguageMenu';
 import SystemStatus from '../shared/SystemStatus';
 import Tooltip from '../shared/Tooltip';
 
@@ -18,22 +18,9 @@ interface HeaderProps {
   subtitle?: string;
 }
 
-const languages = [
-  { value: 'en', label: 'English' },
-  { value: 'de', label: 'Deutsch' },
-  { value: 'es', label: 'Español' },
-  { value: 'fr', label: 'Français' },
-  { value: 'tr', label: 'Türkçe' },
-  { value: 'zh', label: '中文' },
-] as const;
-
-type LanguageValue = typeof languages[number]['value'];
-
 export default function Header({ title, subtitle }: HeaderProps) {
-  const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
-  const languageDropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const { company } = useCompany();
   const { activeCompany, setActiveCompany, canSwitchCompany } = useActiveCompany();
   const { currentUser } = useAuth();
@@ -43,23 +30,11 @@ export default function Header({ title, subtitle }: HeaderProps) {
   // gorunur — normal admin uygulama tarafina zaten hic dusmez.
   const isSuper = isGlobalAdmin(currentUser);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (languageDropdownRef.current && !languageDropdownRef.current.contains(event.target as Node)) {
-        setIsLanguageDropdownOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const currentLanguageLabel = languages.find(l => l.value === language)?.label || 'English';
-
   return (
     <header className="bg-white border-b border-surface-200 px-4 lg:px-6 py-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
+      {/* Telefonda baslik kendi satirinda: dugmelerin yaninda harf ortasindan bolunuyordu */}
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 w-full sm:w-auto">
           <h1 className="text-lg lg:text-xl font-semibold text-surface-900 break-words">{title}</h1>
           {subtitle && <p className="text-sm text-surface-500 mt-0.5 break-words hidden sm:block">{subtitle}</p>}
         </div>
@@ -70,7 +45,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
             <div
               className="flex items-center rounded-lg border border-surface-200 p-0.5"
               role="group"
-              aria-label="Active use case"
+              aria-label={t('app.activeUseCase')}
             >
               {ALL_COMPANIES.map((c) => (
                 <button
@@ -91,14 +66,14 @@ export default function Header({ title, subtitle }: HeaderProps) {
 
           {/* Uygulamadan panele gecis — panelde de geri donus dugmesi var */}
           {isSuper && (
-            <Tooltip content="Admin panel" position="bottom">
+            <Tooltip content={t('header.adminPanel')} position="bottom">
               <button
                 onClick={() => navigate('/admin')}
                 className="flex items-center gap-1.5 rounded-lg border border-surface-200 px-3 py-2 text-sm text-surface-700 transition-colors hover:bg-surface-50"
-                aria-label="Admin panel"
+                aria-label={t('header.adminPanel')}
               >
                 <ShieldCheck className="h-4 w-4 text-surface-500" />
-                <span className="hidden sm:inline">Admin</span>
+                <span className="hidden sm:inline">{t('header.admin')}</span>
               </button>
             </Tooltip>
           )}
@@ -115,41 +90,7 @@ export default function Header({ title, subtitle }: HeaderProps) {
 
           <SystemStatus health="online" />
 
-
-          <div className="relative" ref={languageDropdownRef}>
-            <Tooltip content={t('header.language')} position="bottom">
-              <button
-                onClick={() => setIsLanguageDropdownOpen(!isLanguageDropdownOpen)}
-                className="flex items-center gap-2 px-3 py-2 text-sm border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors"
-                aria-label={t('header.language')}
-              >
-                <Globe2 className="w-4 h-4 text-surface-500" />
-                <span className="hidden sm:inline">{currentLanguageLabel}</span>
-                <ChevronDown className="w-4 h-4 text-surface-400" />
-              </button>
-            </Tooltip>
-
-            {isLanguageDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-36 bg-white border border-surface-200 rounded-lg shadow-lg py-1 z-50">
-                {languages.map((lang) => (
-                  <button
-                    key={lang.value}
-                    onClick={() => {
-                      setLanguage(lang.value as LanguageValue);
-                      setIsLanguageDropdownOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-sm hover:bg-primary-50 transition-colors ${
-                      language === lang.value
-                        ? 'text-primary-600 font-medium bg-primary-50'
-                        : 'text-surface-700'
-                    }`}
-                  >
-                    {lang.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <LanguageMenu />
 
           <Tooltip content={t('header.refresh')} position="bottom">
             <button
