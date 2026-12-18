@@ -89,7 +89,7 @@ export const dashboardKpis: KpiData[] = [
     cluster: 'delivery',
     sparklineData: [93, 94, 94.5, 95, 95.5, 96, 96.5, 96.8],
     definition: 'Percentage of orders delivered on time and in full to the customer.',
-    dataSource: 'Logistics DT',
+    dataSource: 'Value Chain DT',
     helpUrl: '/help#delivery-accuracy',
   },
   {
@@ -340,7 +340,7 @@ export const hitlValidationTasks: HitlValidationTask[] = [
     title: 'Confirm batch quality inspection result',
     description: 'Batch B-1250 passed automated QC with 99.1% score. Please confirm final approval.',
     type: 'confirm' as const,
-    source: 'Product DT',
+    source: 'Manufacturing DT',
     timestamp: new Date(Date.now() - 90 * 60000),
     status: 'pending' as const,
   },

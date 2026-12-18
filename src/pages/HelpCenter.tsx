@@ -84,8 +84,6 @@ const tabs = ['resources', 'faq', 'troubleshooting', 'contact'] as const;
 /** "?" yardim simgesi gercekten bulunan sayfalar */
 const helpIconSections: MessageKey[] = [
   'nav.valueChain',
-  'nav.logistics',
-  'nav.product',
   'nav.alertCenter',
   'nav.glossary',
 ];

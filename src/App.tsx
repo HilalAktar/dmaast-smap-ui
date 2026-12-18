@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { LEGACY_PATHS } from './data/adminConfig';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { RoleProvider } from './contexts/RoleContext';
@@ -16,11 +17,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ValueChainDT from './pages/digital-twin/ValueChainDT';
 import ManufacturingDT from './pages/digital-twin/ManufacturingDT';
-import LogisticsDT from './pages/digital-twin/LogisticsDT';
-import ProductDT from './pages/digital-twin/ProductDT';
 import SustainabilityDT from './pages/digital-twin/SustainabilityDT';
-import ValueChainSim from './pages/decision-support/ValueChainSim';
-import ManufacturingSim from './pages/decision-support/ManufacturingSim';
 import MODSS from './pages/decision-support/MODSS';
 import DecisionKnowledgeGraph from './pages/DecisionKnowledgeGraph';
 import AdminPanel from './pages/admin/AdminPanel';
@@ -123,12 +120,14 @@ function CompanyScopedApp({ user }: { user: DemoUser }) {
               {/* Layer 2: Cognitive Digital Twins */}
               <Route path="digital-twin">
                 <Route index element={<Navigate to="/digital-twin/value-chain" replace />} />
-                <Route path="value-chain" element={<ValueChainDT />} />
-                <Route path="value-chain-sim" element={<ProtectedRoute permission="canAccessCDTSimulations"><ValueChainSim /></ProtectedRoute>} />
-                <Route path="manufacturing" element={<ManufacturingDT />} />
-                <Route path="manufacturing-sim" element={<ProtectedRoute permission="canAccessCDTSimulations"><ManufacturingSim /></ProtectedRoute>} />
-                <Route path="logistics" element={<LogisticsDT />} />
-                <Route path="product" element={<ProductDT />} />
+                {/*
+                  Iki ikiz, her biri sekmeli (T4.2 toplantisi 2026-12-17). Sekme adresin
+                  son parcasidir: /value-chain/logistics, /value-chain/simulation.
+                  Simulasyon sekmesinin izni (canAccessCDTSimulations) sayfanin icinde,
+                  usePageTabs'te denetlenir.
+                */}
+                <Route path="value-chain/:tab?" element={<ValueChainDT />} />
+                <Route path="manufacturing/:tab?" element={<ManufacturingDT />} />
               </Route>
 
               {/* Layer 3: MO-DSS — Operator erisemez. Scheduling Assessment kaldirildi (Isıl, 2026-08-30) */}
@@ -148,8 +147,9 @@ function CompanyScopedApp({ user }: { user: DemoUser }) {
               <Route path="help" element={<HelpCenter />} />
 
               {/* Backward-compatibility redirects */}
-              <Route path="decision-support/value-chain-sim" element={<Navigate to="/digital-twin/value-chain-sim" replace />} />
-              <Route path="decision-support/manufacturing-sim" element={<Navigate to="/digital-twin/manufacturing-sim" replace />} />
+              {Object.entries(LEGACY_PATHS).map(([from, to]) => (
+                <Route key={from} path={from.slice(1)} element={<Navigate to={to} replace />} />
+              ))}
               <Route path="decision-support/scheduling" element={<Navigate to="/decision-support/mo-dss" replace />} />
               <Route path="digital-twin/sustainability" element={<Navigate to="/sustainability" replace />} />
             </Route>

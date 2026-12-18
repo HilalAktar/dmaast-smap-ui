@@ -33,8 +33,8 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
   }, []);
 
   const subsystems = [
+    { name: t('nav.valueChain'), status: 'online' as SystemHealth },
     { name: t('nav.manufacturing'), status: 'online' as SystemHealth },
-    { name: t('nav.logistics'), status: 'online' as SystemHealth },
     { name: t('status.moDssEngine'), status: health },
     { name: t('status.knowledgeGraph'), status: 'online' as SystemHealth },
     { name: t('status.dataPipeline'), status: health === 'critical' ? 'warning' as SystemHealth : 'online' as SystemHealth },

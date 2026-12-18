@@ -12,7 +12,6 @@ import {
   LabelList,
 } from 'recharts';
 import { Truck, Clock, MapPin, ArrowUpRight } from 'lucide-react';
-import Header from '../../components/layout/Header';
 import HelpPopover from '../../components/shared/HelpPopover';
 import CardGrid, { SplitGrid } from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
@@ -55,7 +54,8 @@ const activeShipments = [
   { id: 'SHP-2855', destination: 'Stuttgart DC', eta: [5, 20], status: 'at-risk', progress: 30 },
 ];
 
-export default function LogisticsDT() {
+/** Value Chain DT sayfasinin Lojistik sekmesi (eski Logistics DT sayfasi). */
+export default function LogisticsSection() {
   const chart = useChartTheme();
   const { t, formatNumber, formatPercent, formatValue } = useLanguage();
   const layout = usePageLayout('logistics');
@@ -64,12 +64,8 @@ export default function LogisticsDT() {
   const showRoutePerformance = layout.isVisible('route-performance');
 
   return (
-    <div className="min-h-screen">
-      <Header
-        title={t('logi.title')}
-        subtitle={t('logi.subtitle')}
-      />
-        <FilterBar />
+    <>
+      <FilterBar />
 
       <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
         {visibleKpis.length > 0 && (
@@ -236,7 +232,6 @@ export default function LogisticsDT() {
         </div>
         )}
       </div>
-
-    </div>
+    </>
   );
 }

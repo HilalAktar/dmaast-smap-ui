@@ -11,17 +11,21 @@ import {
   ResponsiveContainer,
   LabelList,
 } from 'recharts';
+import { Navigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import CardGrid from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
+import PageTabs from '../../components/shared/PageTabs';
 import ExportPanel from '../../components/shared/ExportPanel';
 import { getVisibleKpis } from '../../data/pageLayouts';
 import { usePageLayout } from '../../hooks/usePageLayout';
+import { OVERVIEW_TAB, usePageTabs } from '../../hooks/usePageTabs';
 import { useChartTheme } from '../../theme/chartTheme';
 import { useLanguage } from '../../contexts/LanguageContext';
 import type { MessageKey } from '../../i18n/translate';
 import { productionTrendData } from '../../data/mockData';
+import ManufacturingSimSection from './ManufacturingSimSection';
 
 /* ---------------------------------------------------------------------------
  * OEE ve Makine Durumu — GERI ALINDI 2026-08-31 (Isil onayi).
@@ -147,6 +151,26 @@ const cycleTimeData = [
 ];
 
 export default function ManufacturingDT() {
+  const { t } = useLanguage();
+  const { tabs, active, basePath, isKnown } = usePageTabs('manufacturing');
+
+  // Bu role kapali ya da var olmayan sekme: genel bakisa don
+  if (!isKnown) return <Navigate to={basePath} replace />;
+
+  return (
+    <div className="min-h-screen">
+      <Header
+        title={t('mfg.title')}
+        subtitle={t('mfg.subtitle')}
+      />
+      <PageTabs tabs={tabs} />
+      {active === OVERVIEW_TAB && <ManufacturingOverview />}
+      {active === 'simulation' && <ManufacturingSimSection />}
+    </div>
+  );
+}
+
+function ManufacturingOverview() {
   const chart = useChartTheme();
   const { t, formatNumber, formatPercent, formatValue } = useLanguage();
   const layout = usePageLayout('manufacturing');
@@ -155,11 +179,7 @@ export default function ManufacturingDT() {
   const stationData = cycleTimeData.map((d) => ({ ...d, station: t('mfg.station', { n: d.station }) }));
 
   return (
-    <div className="min-h-screen">
-      <Header
-        title={t('mfg.title')}
-        subtitle={t('mfg.subtitle')}
-      />
+    <>
       <FilterBar
         actions={
           <ExportPanel
@@ -332,7 +352,6 @@ export default function ManufacturingDT() {
         </div>
         )}
       </div>
-
-    </div>
+    </>
   );
 }

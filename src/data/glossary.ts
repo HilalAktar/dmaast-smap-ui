@@ -30,8 +30,6 @@ type GlossaryModule =
   | 'Digital Twin'
   | 'Value Chain DT'
   | 'Manufacturing DT'
-  | 'Logistics DT'
-  | 'Product DT'
   | 'Simulation'
   | 'Decision Support'
   | 'Sustainability Assessment'
@@ -132,8 +130,6 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   term('two-level-dt', 'Technical', 'Digital Twin', { source: GA, related: ['value-chain-dt', 'manufacturing-dt'] }),
   term('value-chain-dt', 'Module-specific', 'Value Chain DT', { source: 'T3.3', nameKey: 'nav.valueChain', related: ['two-level-dt', 'des', 'lead-time'] }),
   term('manufacturing-dt', 'Module-specific', 'Manufacturing DT', { source: 'T3.2', nameKey: 'nav.manufacturing', related: ['two-level-dt', 'petri-net', 'oee'] }),
-  term('logistics-dt', 'Module-specific', 'Logistics DT', { source: 'D4.3', nameKey: 'nav.logistics', related: ['delivery-accuracy', 'eta', 'inbound-outbound'] }),
-  term('product-dt', 'Module-specific', 'Product DT', { source: 'D4.3', nameKey: 'nav.product', related: ['traceability', 'yield-rate', 'defect-rate'] }),
   term('simulation', 'General', 'Simulation', { approved: '2025-12-11', related: ['scenario', 'what-if', 'des'] }),
   term('scenario', 'General', 'Simulation', { approved: '2025-12-10', related: ['baseline', 'shock', 'what-if'] }),
   term('what-if', 'General', 'Simulation', { source: 'MS8', related: ['scenario', 'baseline'] }),
@@ -176,7 +172,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   term('kpi', 'Business', 'Dashboard', { approved: '2025-12-12', related: ['scorecard'] }),
   term('scorecard', 'Business', 'Dashboard', { approved: '2025-12-07', related: ['kpi'] }),
   kpi('production-throughput', 'Manufacturing DT', ['cycle-time', 'bottleneck']),
-  kpi('yield-rate', 'Manufacturing DT', ['defect-rate', 'first-pass-yield']),
+  kpi('yield-rate', 'Manufacturing DT', ['defect-rate', 'scrap']),
   kpi('defect-rate', 'Manufacturing DT', ['yield-rate', 'scrap']),
   kpi('oee', 'Manufacturing DT', ['availability', 'performance', 'quality']),
   kpi('completion-rate', 'Manufacturing DT', ['shop-order']),
@@ -184,14 +180,10 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   kpi('lead-time', 'Value Chain DT', ['critical-path']),
   kpi('inventory-turnover', 'Value Chain DT', ['safety-stock']),
   kpi('supplier-reliability', 'Value Chain DT', ['otd']),
-  kpi('delivery-accuracy', 'Logistics DT', ['otd']),
-  kpi('late-delivery-rate', 'Logistics DT', ['otd']),
-  kpi('avg-transit-time', 'Logistics DT', ['eta']),
-  kpi('dispatch-conformity', 'Logistics DT', ['non-conformity']),
-  kpi('first-pass-yield', 'Product DT', ['yield-rate', 'rework-rate']),
-  kpi('rework-rate', 'Product DT', ['scrap', 'first-pass-yield']),
-  kpi('quality-hold-rate', 'Product DT', ['quality-hold']),
-  kpi('inspection-coverage', 'Product DT', ['receipt-inspection']),
+  kpi('delivery-accuracy', 'Value Chain DT', ['otd']),
+  kpi('late-delivery-rate', 'Value Chain DT', ['otd']),
+  kpi('avg-transit-time', 'Value Chain DT', ['eta']),
+  kpi('dispatch-conformity', 'Value Chain DT', ['non-conformity']),
   kpi('energy-per-unit', 'Sustainability Assessment', ['carbon-footprint']),
   kpi('carbon-footprint', 'Sustainability Assessment', ['impact-category', 'lca']),
 
@@ -201,7 +193,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   term('quality', 'Technical', 'Manufacturing DT', { related: ['oee', 'availability', 'performance'] }),
   term('cycle-time', 'Business', 'Manufacturing DT', { related: ['production-throughput', 'bottleneck'] }),
   term('changeover', 'Business', 'Manufacturing DT', { nameKey: 'mfg.modeChangeover', related: ['unit-mode', 'availability'] }),
-  term('scrap', 'Business', 'Manufacturing DT', { related: ['defect-rate', 'rework-rate'] }),
+  term('scrap', 'Business', 'Manufacturing DT', { related: ['defect-rate', 'yield-rate'] }),
   term('shop-order', 'Business', 'Manufacturing DT', { related: ['routing', 'material-readiness'] }),
   term('routing', 'Business', 'Manufacturing DT', { related: ['shop-order', 'cycle-time'] }),
   term('material-readiness', 'Module-specific', 'Manufacturing DT', { nameKey: 'mfg.materialReadiness', scope: 'kam', related: ['shop-order'] }),
@@ -210,9 +202,9 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   term('value-chain', 'Business', 'Value Chain DT', { approved: '2025-11-20', related: ['manufacturing-ecosystem', 'supply-chain-flow'] }),
   term('supply-chain-flow', 'Module-specific', 'Value Chain DT', { nameKey: 'vcdt.supplyChainFlow', related: ['value-chain', 'inbound-outbound'] }),
   term('network-node', 'Module-specific', 'Value Chain DT', { related: ['supply-chain-flow'] }),
-  term('inbound-outbound', 'Business', 'Logistics DT', { related: ['supply-chain-flow', 'eta'] }),
-  term('eta', 'Business', 'Logistics DT', { related: ['avg-transit-time', 'otd'] }),
-  term('otd', 'Business', 'Logistics DT', { source: 'T3.3', related: ['delivery-accuracy', 'lead-time'] }),
+  term('inbound-outbound', 'Business', 'Value Chain DT', { related: ['supply-chain-flow', 'eta'] }),
+  term('eta', 'Business', 'Value Chain DT', { related: ['avg-transit-time', 'otd'] }),
+  term('otd', 'Business', 'Value Chain DT', { source: 'T3.3', related: ['delivery-accuracy', 'lead-time'] }),
   term('safety-stock', 'Business', 'Value Chain DT', { source: 'T3.3', related: ['stockout', 'mrp'] }),
   term('stockout', 'Business', 'Value Chain DT', { source: 'T3.3', related: ['safety-stock', 'backlog'] }),
   term('backlog', 'Business', 'Value Chain DT', { source: 'T3.3', related: ['service-level', 'stockout'] }),
@@ -223,13 +215,12 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   term('critical-path', 'Business', 'Value Chain DT', { source: 'T3.3', related: ['lead-time', 'bom'] }),
 
   // Kalite ve izlenebilirlik
-  term('traceability', 'Business', 'Product DT', { source: 'D2.2', related: ['lot', 'dpp', 'epcis'] }),
-  term('lot', 'Business', 'Product DT', { related: ['batch', 'quality-hold', 'traceability'] }),
-  term('batch', 'Business', 'Product DT', { related: ['lot'] }),
-  term('quality-hold', 'Business', 'Product DT', { related: ['lot', 'non-conformity'] }),
-  term('receipt-inspection', 'Module-specific', 'Product DT', { nameKey: 'prod.receiptInspection', scope: 'kam', related: ['inspection-coverage', 'scrap'] }),
-  term('non-conformity', 'Business', 'Product DT', { related: ['quality-hold', 'defect-rate'] }),
-  term('dpp', 'Business', 'Product DT', { source: 'D2.2', related: ['traceability', 'plca'] }),
+  term('traceability', 'Business', 'Decision Knowledge Graph', { source: 'D2.2', related: ['lot', 'dpp', 'epcis'] }),
+  term('lot', 'Business', 'Manufacturing DT', { related: ['batch', 'quality-hold', 'traceability'] }),
+  term('batch', 'Business', 'Manufacturing DT', { related: ['lot'] }),
+  term('quality-hold', 'Business', 'Manufacturing DT', { related: ['lot', 'non-conformity'] }),
+  term('non-conformity', 'Business', 'Manufacturing DT', { related: ['quality-hold', 'defect-rate'] }),
+  term('dpp', 'Business', 'Decision Knowledge Graph', { source: 'D2.2', related: ['traceability', 'plca'] }),
 
   // Surdurulebilirlik
   term('sca', 'Business', 'Sustainability Assessment', { source: `${GA}, T1.4`, related: ['lcsa', 'plca', 'circularity'] }),

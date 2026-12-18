@@ -491,6 +491,11 @@ html[data-font-size="xlarge"] {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* A single card does not stretch across a wide page */
+.card-grid-1 {
+  grid-template-columns: minmax(0, 28rem);
+}
+
 /* Small number boxes are side by side even on phones */
 .card-grid-compact {
   gap: 0.75rem;
@@ -609,9 +614,9 @@ html[data-font-size="xlarge"] {
    carries its column name (data-label), so nothing is hidden behind a sideways scroll */
 /* em, not rem: in a container query em is the font size of the container itself, so
    a table with more columns can switch earlier by setting a larger one (the table
-   inside sets its own text size). 42em = 42rem, wide = 59rem. */
+   inside sets its own text size). 42em = 42rem, wide = 61rem. */
 .table-box { font-size: 1rem; }
-.table-box-wide { font-size: 1.4rem; }
+.table-box-wide { font-size: 1.45rem; }
 
 @container (max-width: 42em) {
   .table-cards,

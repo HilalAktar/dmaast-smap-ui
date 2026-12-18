@@ -22,17 +22,20 @@ interface PlannedModuleProps {
  * Işıl kararı (2026-08-30): karşılığı olmayan modül uydurma veriyle doldurulmaz,
  * "planned" işaretiyle ve gerekçesiyle boş bırakılır.
  */
-export default function PlannedModule({
-  title,
-  heading,
-  reason,
-  icon: Icon = Clock,
-}: PlannedModuleProps) {
+export default function PlannedModule({ title, ...notice }: PlannedModuleProps) {
   const { t } = useLanguage();
   return (
     <div className="min-h-screen">
       <Header title={title} subtitle={t('common.plannedModule')} />
+      <PlannedNotice {...notice} />
+    </div>
+  );
+}
 
+/** Ayni bos durum, sayfa basligi olmadan: bir sayfanin sekmesi planlaniyorsa kullanilir. */
+export function PlannedNotice({ heading, reason, icon: Icon = Clock }: Omit<PlannedModuleProps, 'title'>) {
+  const { t } = useLanguage();
+  return (
       <div className="flex items-center justify-center px-6 py-12 sm:py-24">
         <div className="max-w-xl text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-100">
@@ -50,6 +53,5 @@ export default function PlannedModule({
           )}
         </div>
       </div>
-    </div>
   );
 }

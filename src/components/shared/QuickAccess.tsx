@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useRole } from '../../contexts/RoleContext';
-import { APP_PAGES } from '../../data/adminConfig';
+import { APP_PAGES, LEGACY_PATHS } from '../../data/adminConfig';
 import { tModule } from '../../i18n/dataLabels';
 import Tooltip from './Tooltip';
 
@@ -39,8 +39,12 @@ function loadBookmarks(): UserBookmark[] {
     const raw = localStorage.getItem(BOOKMARKS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed;
-    return [];
+    if (!Array.isArray(parsed)) return [];
+    // Tasinan sayfalarin yer imleri yeni adrese cevrilir; ayni yere dusenler teke iner
+    const seen = new Set<string>();
+    return (parsed as UserBookmark[])
+      .map((b) => ({ ...b, path: LEGACY_PATHS[b.path] ?? b.path }))
+      .filter((b) => !seen.has(b.path) && seen.add(b.path));
   } catch {
     return [];
   }
@@ -66,7 +70,12 @@ export default function QuickAccess() {
   // o her sayfada ayni oldugu icin tum yer imleri ayni adi tasiyordu.
   const pageName = (bookmark: Pick<UserBookmark, 'path' | 'label'>) => {
     const page = APP_PAGES.find((p) => p.path === bookmark.path);
-    return page ? tModule(tr, page.label) : bookmark.label;
+    if (!page) return bookmark.label;
+    // Sekme: "Value Chain DT · Logistics"
+    const parent = APP_PAGES.find((p) => p.key === page.parent);
+    return parent && page.tab
+      ? `${tModule(tr, parent.label)} · ${t(`dt.tab.${page.tab}`)}`
+      : tModule(tr, page.label);
   };
 
   const isCurrentPageBookmarked = bookmarks.some(
@@ -102,14 +111,14 @@ export default function QuickAccess() {
       id: 'new-scenario',
       label: t('quick.newScenario'),
       icon: Plus,
-      action: () => navigate('/digital-twin/value-chain-sim'),
+      action: () => navigate('/digital-twin/value-chain/simulation'),
       permission: 'canRunSimulations',
     },
     {
       id: 'run-simulation',
       label: t('quick.runSimulation'),
       icon: Play,
-      action: () => navigate('/digital-twin/manufacturing-sim'),
+      action: () => navigate('/digital-twin/manufacturing/simulation'),
       permission: 'canRunSimulations',
     },
     {

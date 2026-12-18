@@ -9,8 +9,6 @@ export const shellMessages = defineMessages({
   'nav.valueChainSim': ['Value Chain Simulation', 'Wertschöpfungs\u00ADketten-Simulation', 'Simulación de la cadena de valor', 'Simulation de la chaîne de valeur', '价值链仿真', 'Değer Zinciri Simülasyonu', 'Værdikæde\u00ADsimulering'],
   'nav.manufacturing': ['Manufacturing DT', 'Fertigungs-DT', 'DT de fabricación', 'DT Fabrication', '制造 DT', 'Üretim DT', 'Produktions-DT'],
   'nav.manufacturingSim': ['Manufacturing Simulation', 'Fertigungs\u00ADsimulation', 'Simulación de fabricación', 'Simulation de fabrication', '制造仿真', 'Üretim Simülasyonu', 'Produktions\u00ADsimulering'],
-  'nav.logistics': ['Logistics DT', 'Logistik-DT', 'DT de logística', 'DT Logistique', '物流 DT', 'Lojistik DT', 'Logistik-DT'],
-  'nav.product': ['Product DT', 'Produkt-DT', 'DT de producto', 'DT Produit', '产品 DT', 'Ürün DT', 'Produkt-DT'],
   'nav.sustainability': ['Sustainability Assessment', 'Nachhaltigkeits\u00ADbewertung', 'Evaluación de sostenibilidad', 'Évaluation de la durabilité', '可持续性评估', 'Sürdürülebilirlik Değerlendirmesi', 'Bæredygtigheds\u00ADvurdering'],
   'nav.decisionSupport': ['Decision Support', 'Entscheidungs\u00ADunterstützung', 'Apoyo a la decisión', 'Aide à la décision', '决策支持', 'Karar Destek', 'Beslutnings\u00ADstøtte'],
   'nav.moDss': ['Multi-Objective Optimization', 'Mehrziel\u00ADoptimierung', 'Optimización multiobjetivo', 'Optimisation multi-objectifs', '多目标优化', 'Çok Amaçlı Optimizasyon', 'Flermåls\u00ADoptimering'],

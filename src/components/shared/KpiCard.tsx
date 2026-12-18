@@ -33,8 +33,6 @@ const LOWER_IS_BETTER = new Set([
   'carbon-footprint',
   'late-delivery-rate',
   'avg-transit-time',
-  'rework-rate',
-  'quality-hold-rate',
 ]);
 
 export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {

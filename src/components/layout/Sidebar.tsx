@@ -8,12 +8,8 @@ import {
   ChevronDown,
   ChevronRight,
   Factory,
-  Truck,
-  Package,
   Leaf,
   Link2,
-  Play,
-  Settings,
   Target,
   Menu,
   X,
@@ -172,24 +168,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     superuser: 'SU',
   };
 
+  // Yalniz iki ikiz: lojistik ve simulasyon bu sayfalarin icindeki sekmelerdir (PageTabs)
   const cdtChildren: ChildItem[] = [
     ...(pageOn('value-chain') ? [
       { to: '/digital-twin/value-chain', labelKey: 'nav.valueChain' as const, icon: <Link2 className="w-4 h-4" /> },
     ] : []),
-    ...(hasPermission('canAccessCDTSimulations') && pageOn('value-chain-sim') ? [
-      { to: '/digital-twin/value-chain-sim', labelKey: 'nav.valueChainSim' as const, icon: <Play className="w-4 h-4" /> },
-    ] : []),
     ...(pageOn('manufacturing') ? [
       { to: '/digital-twin/manufacturing', labelKey: 'nav.manufacturing' as const, icon: <Factory className="w-4 h-4" /> },
-    ] : []),
-    ...(hasPermission('canAccessCDTSimulations') && pageOn('manufacturing-sim') ? [
-      { to: '/digital-twin/manufacturing-sim', labelKey: 'nav.manufacturingSim' as const, icon: <Settings className="w-4 h-4" /> },
-    ] : []),
-    ...(pageOn('logistics') ? [
-      { to: '/digital-twin/logistics', labelKey: 'nav.logistics' as const, icon: <Truck className="w-4 h-4" /> },
-    ] : []),
-    ...(pageOn('product') ? [
-      { to: '/digital-twin/product', labelKey: 'nav.product' as const, icon: <Package className="w-4 h-4" /> },
     ] : []),
   ];
 
@@ -256,7 +241,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             onNavigate={handleNavigate}
           />
 
-          {/* Layer 2: Cognitive Digital Twins - visible to all, simulations filtered by permission */}
+          {/* Layer 2: Cognitive Digital Twins - visible to all */}
           <NavItem
             to="/digital-twin"
             icon={<Network className="w-5 h-5" />}

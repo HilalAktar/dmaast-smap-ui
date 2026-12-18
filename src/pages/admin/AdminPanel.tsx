@@ -27,7 +27,9 @@ import {
   saveAdminConfig,
   resetAdminConfig,
   getDefaultAdminConfig,
+  getPageSections,
   type AdminConfig,
+  type AppPage,
 } from '../../data/adminConfig';
 
 type Tab = 'users' | 'layout';
@@ -548,6 +550,55 @@ function LayoutTab({
 
   const groups = [...new Set(APP_PAGES.map((p) => p.group))];
 
+  const plannedBadge = (
+    <span className="rounded-full border border-surface-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-surface-500">
+      {t('common.planned')}
+    </span>
+  );
+
+  /** Bir sayfanin ya da sekmenin kart ve KPI listesi; planlanan modulde bos notu */
+  const renderCards = (page: AppPage, padding: string) => {
+    const layoutItems = page.layoutId ? getCompanyItems(page.layoutId, company) : [];
+    const selectedCards = page.layoutId ? config.cards[role]?.[page.layoutId] ?? [] : [];
+
+    if (layoutItems.length > 0) {
+      return (
+        <div className={`border-t border-surface-200 bg-surface-50 ${padding} py-3`}>
+          <p className="mb-2 text-xs font-medium text-surface-500">
+            {t('admin.cardsAndKpis', { selected: selectedCards.length, total: layoutItems.length })}
+          </p>
+          <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            {layoutItems.map((item) => (
+              <label
+                key={item.id}
+                className="flex cursor-pointer items-center gap-2 py-1 text-sm text-surface-700"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedCards.includes(item.id)}
+                  onChange={() => toggleCard(page.layoutId!, item.id)}
+                  className="h-3.5 w-3.5 flex-shrink-0 accent-primary-500"
+                />
+                <span className="min-w-0">{tLayoutItem(tr, item)}</span>
+                <span className="text-[10px] uppercase text-surface-400">
+                  {t(`admin.type.${item.type}`)}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    if (page.planned) {
+      return (
+        <div className={`border-t border-surface-200 bg-surface-50 ${padding} py-2.5 text-xs text-surface-500`}>
+          {t('admin.emptyModule')}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -585,12 +636,8 @@ function LayoutTab({
             {t(`admin.group.${group}`)}
           </h3>
           <div className="space-y-3">
-            {APP_PAGES.filter((p) => p.group === group).map((page) => {
+            {APP_PAGES.filter((p) => p.group === group && !p.parent).map((page) => {
               const pageOn = visiblePages.includes(page.key);
-              const layoutItems = page.layoutId ? getCompanyItems(page.layoutId, company) : undefined;
-              const selectedCards = page.layoutId
-                ? config.cards[role]?.[page.layoutId] ?? []
-                : [];
 
               return (
                 <div
@@ -606,45 +653,35 @@ function LayoutTab({
                     />
                     <span className="font-medium text-surface-900">{tModule(tr, page.label)}</span>
                     <span className="font-mono text-xs text-surface-400">{page.path}</span>
-                    {page.planned && (
-                      <span className="rounded-full border border-surface-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-surface-500">
-                        {t('common.planned')}
-                      </span>
-                    )}
+                    {page.planned && plannedBadge}
                   </label>
 
-                  {pageOn && layoutItems && layoutItems.length > 0 && (
-                    <div className="border-t border-surface-200 bg-surface-50 px-4 py-3">
-                      <p className="mb-2 text-xs font-medium text-surface-500">
-                        {t('admin.cardsAndKpis', { selected: selectedCards.length, total: layoutItems.length })}
-                      </p>
-                      <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {layoutItems.map((item) => (
-                          <label
-                            key={item.id}
-                            className="flex cursor-pointer items-center gap-2 py-1 text-sm text-surface-700"
-                          >
+                  {pageOn && renderCards(page, 'px-4')}
+
+                  {/* Sayfanin icindeki sekmeler: ust sayfa kapaliysa hic gorunmezler */}
+                  {pageOn &&
+                    getPageSections(page.key).map((section) => {
+                      const sectionOn = visiblePages.includes(section.key);
+                      return (
+                        <div key={section.key} className="border-t border-surface-200">
+                          <label className="flex flex-wrap cursor-pointer items-center gap-x-3 gap-y-1 py-2.5 pl-9 pr-4">
                             <input
                               type="checkbox"
-                              checked={selectedCards.includes(item.id)}
-                              onChange={() => toggleCard(page.layoutId!, item.id)}
-                              className="h-3.5 w-3.5 flex-shrink-0 accent-primary-500"
+                              checked={sectionOn}
+                              onChange={() => togglePage(section.key)}
+                              className="h-4 w-4 accent-primary-500"
                             />
-                            <span className="min-w-0">{tLayoutItem(tr, item)}</span>
-                            <span className="text-[10px] uppercase text-surface-400">
-                              {t(`admin.type.${item.type}`)}
+                            <span className="text-sm font-medium text-surface-900">{tModule(tr, section.label)}</span>
+                            <span className="rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary-700">
+                              {t('admin.tab')}
                             </span>
+                            <span className="font-mono text-xs text-surface-400">{section.path}</span>
+                            {section.planned && plannedBadge}
                           </label>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {pageOn && page.planned && (
-                    <div className="border-t border-surface-200 bg-surface-50 px-4 py-2.5 text-xs text-surface-500">
-                      {t('admin.emptyModule')}
-                    </div>
-                  )}
+                          {sectionOn && renderCards(section, 'pl-9 pr-4')}
+                        </div>
+                      );
+                    })}
                 </div>
               );
             })}

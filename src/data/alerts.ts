@@ -58,7 +58,7 @@ export const MEASURED_ALERTS: Alert[] = [
     values: { count: 155, blocked: 1598, total: 34861, blockedPct: 4.58, largest: 1095 },
     severity: 'critical',
     timestamp: new Date(Date.now() - 55 * 60000),
-    source: 'Product DT',
+    source: 'Manufacturing DT',
     acknowledged: false,
     dataSource:
       'JPB · TBL_LOTIE.BLOCAGE = 101 joined to TBL_Qual_Blocage · 34,861 lots · 100% populated, 12 distinct values · measured 2026-08-31',
@@ -72,7 +72,7 @@ export const MEASURED_ALERTS: Alert[] = [
     values: { count: 1659, supply: 650, label: 86, qty: 71, visual: 57, notes: 78 },
     severity: 'warning',
     timestamp: new Date(Date.now() - 210 * 60000),
-    source: 'Product DT',
+    source: 'Manufacturing DT',
     acknowledged: false,
     dataSource:
       'JPB · TBL_CtrlCommande — TypeDefaut / Defaut / BLCOCCheck · 107,754 control records · measured 2026-08-31',

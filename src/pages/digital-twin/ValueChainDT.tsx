@@ -9,18 +9,23 @@ import {
   LabelList,
 } from 'recharts';
 import { ArrowDown, AlertCircle, CheckCircle, Clock, Package } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 import Header from '../../components/layout/Header';
 import HelpPopover from '../../components/shared/HelpPopover';
 import CardGrid, { SplitGrid } from '../../components/shared/CardGrid';
 import FilterBar from '../../components/shared/FilterBar';
 import KpiCard from '../../components/shared/KpiCard';
+import PageTabs from '../../components/shared/PageTabs';
 import { getVisibleKpis } from '../../data/pageLayouts';
 import { usePageLayout } from '../../hooks/usePageLayout';
+import { OVERVIEW_TAB, usePageTabs } from '../../hooks/usePageTabs';
 import { useChartTheme } from '../../theme/chartTheme';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { formatQuantity, tMetricLabel, tNodeName, tNodeType } from '../../i18n/dataLabels';
 import { valueChainNodes } from '../../data/mockData';
 import type { DigitalTwinNode } from '../../types';
+import LogisticsSection from './LogisticsSection';
+import ValueChainSimSection from './ValueChainSimSection';
 
 const flowData = [
   { key: 'dt.suppliers', value: 100 },
@@ -71,6 +76,27 @@ function NodeCard({ node }: { node: DigitalTwinNode }) {
 }
 
 export default function ValueChainDT() {
+  const { t } = useLanguage();
+  const { tabs, active, basePath, isKnown } = usePageTabs('value-chain');
+
+  // Bu role kapali ya da var olmayan sekme: genel bakisa don
+  if (!isKnown) return <Navigate to={basePath} replace />;
+
+  return (
+    <div className="min-h-screen">
+      <Header
+        title={t('vcdt.title')}
+        subtitle={t('vcdt.subtitle')}
+      />
+      <PageTabs tabs={tabs} />
+      {active === OVERVIEW_TAB && <ValueChainOverview />}
+      {active === 'logistics' && <LogisticsSection />}
+      {active === 'simulation' && <ValueChainSimSection />}
+    </div>
+  );
+}
+
+function ValueChainOverview() {
   const chart = useChartTheme();
   const { t, formatNumber, formatPercent, formatValue } = useLanguage();
   const layout = usePageLayout('value-chain');
@@ -79,12 +105,8 @@ export default function ValueChainDT() {
   const showSupplyChainFlow = layout.isVisible('supply-chain-flow');
 
   return (
-    <div className="min-h-screen">
-      <Header
-        title={t('vcdt.title')}
-        subtitle={t('vcdt.subtitle')}
-      />
-        <FilterBar />
+    <>
+      <FilterBar />
 
       <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
         {visibleKpis.length > 0 && (
@@ -193,7 +215,6 @@ export default function ValueChainDT() {
         </div>
         )}
       </div>
-
-    </div>
+    </>
   );
 }

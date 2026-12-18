@@ -5,7 +5,6 @@ export type PageId =
   | 'value-chain'
   | 'manufacturing'
   | 'logistics'
-  | 'product'
   | 'sustainability'
   | 'value-chain-sim'
   | 'manufacturing-sim'
