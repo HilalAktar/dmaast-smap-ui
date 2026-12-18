@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { TrendingUp, TrendingDown, Minus, Info } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
 import { Link } from 'react-router-dom';
-import type { KpiData, KpiCluster } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { tKpiLabel, tCluster, tUnit } from '../../i18n/dataLabels';
+import { formatQuantity, tCluster, tKpiDefinition, tKpiLabel, tModule, tUnit } from '../../i18n/dataLabels';
+import type { KpiData, KpiCluster } from '../../types';
 
 interface KpiCardProps {
   kpi: KpiData;
@@ -20,16 +20,29 @@ const clusterColors: Record<KpiCluster, { bg: string; border: string; text: stri
   energy: { bg: 'bg-energy-light', border: 'border-energy', text: 'text-energy-dark', line: '#ec4899' },
 };
 
+/**
+ * Dusuk degerin iyi oldugu KPI'lar. Eskiden etikette "defect", "lead time" gibi
+ * sozcukler araniyordu; gec teslimat, tasima suresi, yeniden isleme ve kalite
+ * bekletme orani bu aramaya takilmadigi icin hedefi kacirdigi halde %100 yesil
+ * gorunuyordu (IDE incelemesi, 10 Aralik 2026).
+ */
+const LOWER_IS_BETTER = new Set([
+  'defect-rate',
+  'lead-time',
+  'energy-per-unit',
+  'carbon-footprint',
+  'late-delivery-rate',
+  'avg-transit-time',
+]);
+
 export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
-  const { t } = useLanguage();
+  const tr = useLanguage();
+  const { t, formatNumber, formatPercent } = tr;
+  const label = tKpiLabel(tr, kpi);
+  const lowerIsBetter = LOWER_IS_BETTER.has(kpi.id);
   const [showInfo, setShowInfo] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const colors = clusterColors[kpi.cluster];
-  // Görünen metin aktif dile çözülür; kpi.label mantıkta (lower-is-better,
-  // hedef yüzdesi) DEĞİŞMEDEN kaynak dilde kullanılmaya devam eder.
-  const displayLabel = tKpiLabel(t, kpi);
-  const displayUnit = tUnit(t, kpi.unit);
-  const displayCluster = tCluster(t, kpi.cluster);
   const sparklineData = kpi.sparklineData?.map((value, index) => ({ index, value })) || [];
   const hasMetadata = kpi.definition || kpi.dataSource || kpi.helpUrl;
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -60,7 +73,7 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
 
     const rect = buttonRef.current.getBoundingClientRect();
     const popoverW = 272;
-    const popoverH = 180; // generous estimate
+    const popoverH = popoverRef.current?.offsetHeight ?? 180;
     const margin = 8;
 
     // Horizontal: align right edge to button's right, clamp within viewport
@@ -78,37 +91,14 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
     setPopoverPos({ top, left });
   }, [showInfo]);
 
-  const getTrendIcon = () => {
-    if (!kpi.trend) return <Minus className="w-4 h-4 text-surface-400" />;
-    if (kpi.trend > 0) return <TrendingUp className="w-4 h-4 text-green-500" />;
-    return <TrendingDown className="w-4 h-4 text-red-500" />;
-  };
+  // Ok yonu degisimi, renk ise degisimin iyi mi kotu mu oldugunu gosterir
+  const trendIsGood = kpi.trend ? (lowerIsBetter ? kpi.trend < 0 : kpi.trend > 0) : null;
+  const trendColor = trendIsGood === null ? 'text-surface-500' : trendIsGood ? 'text-green-600' : 'text-red-600';
+  const TrendIcon = !kpi.trend ? Minus : kpi.trend > 0 ? TrendingUp : TrendingDown;
 
-  const getTrendColor = () => {
-    if (!kpi.trend) return 'text-surface-500';
-    const isPositiveTrend = kpi.label.toLowerCase().includes('defect') ||
-                           kpi.label.toLowerCase().includes('lead time') ||
-                           kpi.label.toLowerCase().includes('energy') ||
-                           kpi.label.toLowerCase().includes('carbon');
-    if (isPositiveTrend) {
-      return kpi.trend < 0 ? 'text-green-600' : 'text-red-600';
-    }
-    return kpi.trend > 0 ? 'text-green-600' : 'text-red-600';
-  };
-
-  const getProgressPercentage = () => {
-    if (!kpi.target) return null;
-    const isLowerBetter = kpi.label.toLowerCase().includes('defect') ||
-                          kpi.label.toLowerCase().includes('lead time') ||
-                          kpi.label.toLowerCase().includes('energy') ||
-                          kpi.label.toLowerCase().includes('carbon');
-    if (isLowerBetter) {
-      return Math.min(100, (kpi.target / kpi.value) * 100);
-    }
-    return Math.min(100, (kpi.value / kpi.target) * 100);
-  };
-
-  const progress = getProgressPercentage();
+  const progress = !kpi.target
+    ? null
+    : Math.min(100, (lowerIsBetter ? kpi.target / kpi.value : kpi.value / kpi.target) * 100);
 
   const sizeClasses = {
     sm: 'p-3',
@@ -128,7 +118,7 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
   return (
     <div className={`kpi-card border-l-4 ${colors.border} ${sizeClasses[size]} ${cardHeight[size]} flex flex-col overflow-hidden relative`}>
       <div className="flex items-start justify-between mb-2 flex-shrink-0">
-        <span className="text-sm font-medium text-surface-600 pr-2 min-w-0 break-words leading-tight">{displayLabel}</span>
+        <span className="text-sm font-medium text-surface-600 pr-2 min-w-0 break-words leading-tight">{label}</span>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {hasMetadata && (
             <>
@@ -137,8 +127,10 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
                 type="button"
                 onMouseEnter={() => { cancelClose(); setShowInfo(true); }}
                 onMouseLeave={scheduleClose}
-                className="text-surface-400 hover:text-surface-600 transition-colors"
-                aria-label={`${t('dcard.info')} ${displayLabel}`}
+                onFocus={() => { cancelClose(); setShowInfo(true); }}
+                onBlur={scheduleClose}
+                className="btn-inline text-surface-400 hover:text-surface-600 transition-colors"
+                aria-label={t('dcard.info', { name: label })}
               >
                 <Info className="w-4 h-4" />
               </button>
@@ -151,19 +143,19 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
                   style={{ top: popoverPos.top, left: popoverPos.left, width: 272 }}
                 >
                   <div className="px-3 pt-2.5 pb-2 bg-surface-50 border-b border-surface-100">
-                    <span className="text-xs font-bold text-surface-800">{displayLabel}</span>
+                    <span className="text-xs font-bold text-surface-800">{label}</span>
                   </div>
                   <div className="p-3 space-y-2.5">
                     {kpi.definition && (
                       <div>
                         <span className="text-xs font-semibold text-surface-600 uppercase tracking-wide">{t('dcard.definition')}</span>
-                        <p className="text-xs text-surface-500 mt-0.5 leading-relaxed">{kpi.definition}</p>
+                        <p className="text-xs text-surface-500 mt-0.5 leading-relaxed">{tKpiDefinition(tr, kpi)}</p>
                       </div>
                     )}
                     {kpi.dataSource && (
                       <div>
                         <span className="text-xs font-semibold text-surface-600 uppercase tracking-wide">{t('dcard.dataSource')}</span>
-                        <p className="text-xs text-surface-500 mt-0.5">{kpi.dataSource}</p>
+                        <p className="text-xs text-surface-500 mt-0.5">{tModule(tr, kpi.dataSource)}</p>
                       </div>
                     )}
                     {kpi.helpUrl && (
@@ -183,25 +175,25 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
             </>
           )}
           <span className={`text-xs px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>
-            {displayCluster}
+            {tCluster(tr, kpi.cluster)}
           </span>
         </div>
       </div>
 
-      <div className="flex items-end justify-between flex-1 min-h-0">
-        <div className="flex-shrink-0">
-          <div className="flex items-baseline gap-1">
+      <div className="flex items-end justify-between gap-2 flex-1 min-h-0">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-1">
             <span className="text-2xl font-semibold text-surface-900">
-              {typeof kpi.value === 'number' ? kpi.value.toLocaleString() : kpi.value}
+              {formatNumber(kpi.value)}
             </span>
-            <span className="text-sm text-surface-500">{displayUnit}</span>
+            <span className="text-sm text-surface-500">{tUnit(tr, kpi.unit)}</span>
           </div>
 
           {kpi.trend !== undefined && (
-            <div className={`flex items-center gap-1 mt-1 ${getTrendColor()}`}>
-              {getTrendIcon()}
+            <div className={`flex items-center gap-1 mt-1 ${trendColor}`}>
+              <TrendIcon className="w-4 h-4" aria-hidden="true" />
               <span className="text-sm font-medium">
-                {kpi.trend > 0 ? '+' : ''}{kpi.trend}%
+                {kpi.trend > 0 ? '+' : ''}{formatPercent(kpi.trend)}
               </span>
             </div>
           )}
@@ -228,8 +220,8 @@ export default function KpiCard({ kpi, size = 'md' }: KpiCardProps) {
       {progress !== null && (
         <div className="mt-2 flex-shrink-0">
           <div className="flex items-center justify-between text-xs text-surface-500 mb-1">
-            <span className="truncate">{t('dcard.target')}: {kpi.target}{displayUnit}</span>
-            <span className="flex-shrink-0 ml-2">{progress.toFixed(0)}%</span>
+            <span className="min-w-0">{t('dcard.targetValue', { value: formatQuantity(tr, kpi.target!, kpi.unit) })}</span>
+            <span className="flex-shrink-0 ml-2">{formatPercent(Math.round(progress))}</span>
           </div>
           <div className="h-1.5 bg-surface-100 rounded-full overflow-hidden">
             <div

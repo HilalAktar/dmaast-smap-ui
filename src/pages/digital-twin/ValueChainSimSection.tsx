@@ -1,12 +1,11 @@
-import Header from '../../components/layout/Header';
 import { MockDataBadge, MockDataNotice } from '../../components/shared/MockDataBadge';
 import ValueChainTwinApp from '../../components/value-chain-sim/ValueChainTwinApp';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { tx } from '../../i18n/tx';
 import { VCSIM_MOCK_PROVENANCE } from '../../data/mock/valueChainSimMock';
 
 /**
- * Value Chain Simulation — 1:1 copy of the Value Chain Digital Twin UI.
+ * Value Chain DT sayfasinin Simulasyon sekmesi — 1:1 copy of the Value Chain Digital Twin UI.
+ * (T4.2 toplantisi 2026-12-17: simulasyon, ikizin kendi sayfasinin altinda.)
  *
  * Kullanıcı kararı (Asrınalp Şahin, 2026-10-12): Operations › Value Chain
  * Simulation sekmesi, `dmaast-value-chain-digital-twin` arayüzünün birebir
@@ -17,14 +16,14 @@ import { VCSIM_MOCK_PROVENANCE } from '../../data/mock/valueChainSimMock';
  * Twin arayüzü `components/value-chain-sim/` altında, kendi tasarım sistemi
  * `.vcdt` kapsamında yaşar; veri ve motor `data/mock/valueChainSimMock.ts`.
  */
-export default function ValueChainSim() {
+export default function ValueChainSimSection() {
   const { t } = useLanguage();
-  const title = tx(t, 'vcsim.title', 'Value Chain Simulation');
-  const subtitle = tx(t, 'vcsim.subtitleTwin', 'Value Chain Digital Twin — scenario-based disruption analysis (mock)');
 
   return (
-    <div className="h-screen flex flex-col">
-      <Header title={title} subtitle={subtitle} />
+    <div className="vcsim-section flex flex-col">
+      <p className="px-4 lg:px-6 pt-3 text-sm text-surface-600 bg-white">
+        {t('vcsim.subtitleTwin')}
+      </p>
 
       <div className="px-4 lg:px-6 py-2 bg-white border-b border-surface-200 flex flex-wrap items-center gap-3">
         <MockDataBadge />

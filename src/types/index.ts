@@ -25,6 +25,11 @@ export interface Alert {
   source: string;
   acknowledged: boolean;
   /**
+   * Baslik ve metindeki olculmus sayilar. Ceviriler bunlari {ad} ile kullanir ve
+   * secili dilin kuralina gore yazar; adi "Pct" ile bitenler yuzdedir.
+   */
+  values?: Record<string, number>;
+  /**
    * Kartlardaki CardScope ile ayni kural: belirtilmemis olan iki
    * arayuzde de gecerlidir. Isıl karari 2026-08-31.
    */

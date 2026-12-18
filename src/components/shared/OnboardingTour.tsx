@@ -7,7 +7,7 @@ const steps = [
   { icon: Box, titleKey: 'onboarding.step2.title', descKey: 'onboarding.step2.desc' },
   { icon: Lightbulb, titleKey: 'onboarding.step3.title', descKey: 'onboarding.step3.desc' },
   { icon: Bell, titleKey: 'onboarding.step4.title', descKey: 'onboarding.step4.desc' },
-];
+] as const;
 
 export default function OnboardingTour() {
   const [isVisible, setIsVisible] = useState(false);
@@ -54,9 +54,9 @@ export default function OnboardingTour() {
   const StepIcon = steps[currentStep].icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
-        <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-8 text-white relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 backdrop-blur-sm">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-5 sm:p-8 text-white relative">
           <button
             onClick={handleSkip}
             className="absolute top-4 right-4 p-1 hover:bg-white/20 rounded-lg transition-colors"
@@ -70,7 +70,7 @@ export default function OnboardingTour() {
           <h2 className="text-2xl font-bold">{t('onboarding.welcome')}</h2>
         </div>
 
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           <div className="flex gap-2 mb-6">
             {steps.map((_, index) => (
               <div
@@ -106,7 +106,7 @@ export default function OnboardingTour() {
             {t('onboarding.dontShowAgain')}
           </button>
 
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-surface-100">
+          <div className="flex flex-wrap items-center justify-between gap-y-2 mt-4 pt-4 border-t border-surface-100">
             <button
               onClick={handleSkip}
               className="text-surface-500 hover:text-surface-700 text-sm transition-colors"

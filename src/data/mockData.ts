@@ -307,7 +307,7 @@ export const productionTrendData = [
   { date: 'Fri', actual: 1275, target: 1200 },
   { date: 'Sat', actual: 1150, target: 1200 },
   { date: 'Sun', actual: 1100, target: 1200 },
-];
+] as const;
 
 export const energyConsumptionData = [
   { time: '00:00', line1: 45, line2: 38, line3: 42 },
@@ -351,7 +351,7 @@ export const hitlValidationTasks: HitlValidationTask[] = [
     title: 'Confirm batch quality inspection result',
     description: 'Batch B-1250 passed automated QC with 99.1% score. Please confirm final approval.',
     type: 'confirm' as const,
-    source: 'Product DT',
+    source: 'Manufacturing DT',
     timestamp: new Date(Date.now() - 90 * 60000),
     status: 'pending' as const,
   },

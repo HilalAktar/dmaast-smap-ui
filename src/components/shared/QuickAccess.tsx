@@ -11,7 +11,10 @@ import {
   Star,
   Bookmark,
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useRole } from '../../contexts/RoleContext';
+import { APP_PAGES, LEGACY_PATHS } from '../../data/adminConfig';
+import { tModule } from '../../i18n/dataLabels';
 import Tooltip from './Tooltip';
 
 interface QuickAction {
@@ -36,8 +39,12 @@ function loadBookmarks(): UserBookmark[] {
     const raw = localStorage.getItem(BOOKMARKS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed;
-    return [];
+    if (!Array.isArray(parsed)) return [];
+    // Tasinan sayfalarin yer imleri yeni adrese cevrilir; ayni yere dusenler teke iner
+    const seen = new Set<string>();
+    return (parsed as UserBookmark[])
+      .map((b) => ({ ...b, path: LEGACY_PATHS[b.path] ?? b.path }))
+      .filter((b) => !seen.has(b.path) && seen.add(b.path));
   } catch {
     return [];
   }
@@ -54,9 +61,22 @@ export default function QuickAccess() {
   const navigate = useNavigate();
   const location = useLocation();
   const { hasPermission } = useRole();
+  const tr = useLanguage();
+  const { t } = tr;
 
   const currentPath = location.pathname;
-  const currentTitle = document.title || currentPath;
+
+  // Ad, sayfa yolundan ve secili dilden cozulur. Eskiden document.title kaydediliyordu;
+  // o her sayfada ayni oldugu icin tum yer imleri ayni adi tasiyordu.
+  const pageName = (bookmark: Pick<UserBookmark, 'path' | 'label'>) => {
+    const page = APP_PAGES.find((p) => p.path === bookmark.path);
+    if (!page) return bookmark.label;
+    // Sekme: "Value Chain DT · Logistics"
+    const parent = APP_PAGES.find((p) => p.key === page.parent);
+    return parent && page.tab
+      ? `${tModule(tr, parent.label)} · ${t(`dt.tab.${page.tab}`)}`
+      : tModule(tr, page.label);
+  };
 
   const isCurrentPageBookmarked = bookmarks.some(
     (b) => b.path === currentPath
@@ -68,13 +88,13 @@ export default function QuickAccess() {
     if (isCurrentPageBookmarked || isAtLimit) return;
     const newBookmark: UserBookmark = {
       id: `bk-${Date.now()}`,
-      label: currentTitle,
+      label: APP_PAGES.find((p) => p.path === currentPath)?.label ?? currentPath,
       path: currentPath,
     };
     const updated = [newBookmark, ...bookmarks];
     setBookmarks(updated);
     saveBookmarks(updated);
-  }, [bookmarks, currentPath, currentTitle, isCurrentPageBookmarked, isAtLimit]);
+  }, [bookmarks, currentPath, isCurrentPageBookmarked, isAtLimit]);
 
   const removeBookmark = useCallback(
     (id: string, e: React.MouseEvent) => {
@@ -89,21 +109,21 @@ export default function QuickAccess() {
   const actions: QuickAction[] = [
     {
       id: 'new-scenario',
-      label: 'New Scenario',
+      label: t('quick.newScenario'),
       icon: Plus,
-      action: () => navigate('/digital-twin/value-chain-sim'),
+      action: () => navigate('/digital-twin/value-chain/simulation'),
       permission: 'canRunSimulations',
     },
     {
       id: 'run-simulation',
-      label: 'Run Simulation',
+      label: t('quick.runSimulation'),
       icon: Play,
-      action: () => navigate('/digital-twin/manufacturing-sim'),
+      action: () => navigate('/digital-twin/manufacturing/simulation'),
       permission: 'canRunSimulations',
     },
     {
       id: 'export-report',
-      label: 'Export Report',
+      label: t('export.title'),
       icon: Download,
       action: () => {
         setIsOpen(false);
@@ -112,13 +132,13 @@ export default function QuickAccess() {
     },
     {
       id: 'view-alerts',
-      label: 'View Alerts',
+      label: t('quick.viewAlerts'),
       icon: Bell,
       action: () => navigate('/alerts'),
     },
     {
       id: 'view-analytics',
-      label: 'Analytics',
+      label: t('quick.analytics'),
       icon: BarChart3,
       action: () => navigate('/'),
     },
@@ -162,13 +182,13 @@ export default function QuickAccess() {
   }, []);
 
   return (
-    <div ref={menuRef} className="fixed bottom-6 right-6 z-40">
+    <div ref={menuRef} className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30">
       {isOpen && (
-        <div className="absolute bottom-16 right-0 w-64 bg-white rounded-xl shadow-lg border border-surface-200 py-2 animate-fade-in max-h-[70vh] overflow-y-auto">
+        <div className="absolute bottom-16 right-0 w-64 bg-white rounded-xl shadow-lg border border-surface-200 py-2 animate-fade-in max-h-[70vh] supports-[height:100dvh]:max-h-[70dvh] overflow-y-auto overscroll-contain">
           {bookmarks.length > 0 && (
             <>
               <div className="px-4 py-1.5 text-xs font-semibold text-surface-400 uppercase tracking-wide">
-                My Bookmarks
+                {t('quick.bookmarks')}
               </div>
               {bookmarks.map((bookmark) => (
                 <div
@@ -180,11 +200,11 @@ export default function QuickAccess() {
                   }}
                 >
                   <Star className="w-4 h-4 text-primary-500 shrink-0" />
-                  <span className="flex-1 min-w-0 break-words">{bookmark.label}</span>
+                  <span className="flex-1 min-w-0 break-words">{pageName(bookmark)}</span>
                   <button
                     onClick={(e) => removeBookmark(bookmark.id, e)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-surface-200"
-                    aria-label={`Remove bookmark ${bookmark.label}`}
+                    className="btn-inline opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity p-0.5 rounded hover:bg-surface-200"
+                    aria-label={t('quick.removeBookmark', { name: pageName(bookmark) })}
                   >
                     <X className="w-3.5 h-3.5 text-surface-400" />
                   </button>
@@ -202,21 +222,20 @@ export default function QuickAccess() {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-primary-600 hover:bg-surface-50 transition-colors font-medium"
             >
               <Bookmark className="w-4 h-4 text-primary-500" />
-              Bookmark This Page
+              {t('quick.addBookmark')}
             </button>
           )}
 
           {isAtLimit && !isCurrentPageBookmarked && (
             <div className="px-4 py-2 text-xs text-surface-400">
-              Bookmark limit reached ({MAX_BOOKMARKS}/{MAX_BOOKMARKS}).
-              Remove one to add more.
+              {t('quick.limit', { max: MAX_BOOKMARKS })}
             </div>
           )}
 
           {isCurrentPageBookmarked && (
             <div className="px-4 py-2 text-xs text-surface-400 flex items-center gap-2">
               <Star className="w-3.5 h-3.5 text-primary-400" />
-              This page is bookmarked
+              {t('quick.isBookmarked')}
             </div>
           )}
 
@@ -244,18 +263,18 @@ export default function QuickAccess() {
       )}
 
       <Tooltip
-        content={isOpen ? 'Close menu' : 'Quick actions'}
+        content={t(isOpen ? 'nav.closeMenu' : 'quick.open')}
         position="left"
       >
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 ${
+          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 ${
             isOpen
-              ? 'bg-surface-700 text-white rotate-45'
+              ? 'bg-ink-700 text-white rotate-45'
               : 'bg-primary-500 text-white hover:bg-primary-600'
           }`}
           aria-expanded={isOpen}
-          aria-label="Quick actions menu"
+          aria-label={t('quick.open')}
         >
           {isOpen ? (
             <X className="w-6 h-6" />

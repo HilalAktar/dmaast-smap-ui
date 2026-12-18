@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Play, RotateCcw, Save, FolderOpen, X, Sliders, AlertCircle, ChevronRight, Tag } from 'lucide-react';
+import ToggleSwitch from './ToggleSwitch';
 import Tooltip from './Tooltip';
 
 export interface ScenarioParameter {
@@ -320,7 +321,7 @@ export default function ScenarioPanel({
       )}
 
       {showSaveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-surface-900">Save Scenario</h3>
@@ -438,7 +439,7 @@ export default function ScenarioPanel({
       )}
 
       {showLoadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 p-6 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-surface-900">Load Scenario</h3>
@@ -578,18 +579,11 @@ function ParameterInput({
       </div>
 
       {parameter.type === 'boolean' ? (
-        <button
-          onClick={() => onChange(parameter.id, !parameter.scenarioValue)}
-          className={`relative w-12 h-6 rounded-full transition-colors ${
-            parameter.scenarioValue ? 'bg-primary-500' : 'bg-surface-300'
-          }`}
-        >
-          <span
-            className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
-              parameter.scenarioValue ? 'translate-x-6' : ''
-            }`}
-          />
-        </button>
+        <ToggleSwitch
+          checked={Boolean(parameter.scenarioValue)}
+          onChange={() => onChange(parameter.id, !parameter.scenarioValue)}
+          label={parameter.name}
+        />
       ) : parameter.type === 'select' && parameter.options ? (
         <select
           value={parameter.scenarioValue as string}

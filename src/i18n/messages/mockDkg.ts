@@ -1,0 +1,31 @@
+import { defineMessages } from './define';
+
+/** Karar Bilgi Grafi sayfasi (yalniz mock veri surumu). */
+export const mockDkgMessages = defineMessages({
+  'dkg.compactHint': ['On a narrow screen only the selected node is labelled. All node names are in the table below.', 'Auf schmalen Bildschirmen ist nur der ausgewählte Knoten beschriftet. Alle Knotennamen stehen in der Tabelle unten.', 'En pantallas estrechas solo se rotula el nodo seleccionado. Todos los nombres de los nodos están en la tabla de abajo.', 'Sur un écran étroit, seul le nœud sélectionné est étiqueté. Tous les noms des nœuds figurent dans le tableau ci-dessous.', '在窄屏上仅显示所选节点的名称。所有节点名称见下方表格。', 'Dar ekranda yalnızca seçili düğümün adı gösterilir. Tüm düğüm adları aşağıdaki tabloda yer alır.', 'På smalle skærme vises kun navnet på den valgte knude. Alle knudenavne står i tabellen nedenfor.'],
+  'dkg.counts': ['{nodes} nodes · {edges} relations', '{nodes} Knoten · {edges} Beziehungen', '{nodes} nodos · {edges} relaciones', '{nodes} nœuds · {edges} relations', '{nodes} 个节点 · {edges} 条关系', '{nodes} düğüm · {edges} ilişki', '{nodes} knuder · {edges} relationer'],
+  'dkg.details': ['Node Details', 'Knotendetails', 'Detalles del nodo', 'Détails du nœud', '节点详情', 'Düğüm Ayrıntıları', 'Knudedetaljer'],
+  'dkg.empty': ['No nodes match the filter.', 'Kein Knoten entspricht dem Filter.', 'Ningún nodo coincide con el filtro.', 'Aucun nœud ne correspond au filtre.', '没有符合筛选条件的节点。', 'Filtreyle eşleşen düğüm yok.', 'Ingen knuder matcher filteret.'],
+  'dkg.erp': ['ERP: {name}', 'ERP: {name}', 'ERP: {name}', 'ERP : {name}', 'ERP：{name}', 'ERP: {name}', 'ERP: {name}'],
+  'dkg.filter': ['Show:', 'Anzeigen:', 'Mostrar:', 'Afficher :', '显示：', 'Göster:', 'Vis:'],
+  'dkg.filterLabel': ['Node type filter', 'Filter nach Knotentyp', 'Filtro por tipo de nodo', 'Filtre par type de nœud', '节点类型筛选', 'Düğüm türü filtresi', 'Filter efter knudetype'],
+  'dkg.graph': ['Graph View', 'Graphansicht', 'Vista del grafo', 'Vue du graphe', '图谱视图', 'Graf Görünümü', 'Grafvisning'],
+  'dkg.graphHint': ['Click or focus a node (Enter) to inspect its relations. Arrows point from source to target.', 'Klicken Sie auf einen Knoten oder fokussieren Sie ihn (Enter), um seine Beziehungen zu sehen. Pfeile zeigen von der Quelle zum Ziel.', 'Haga clic en un nodo o selecciónelo con el teclado (Intro) para ver sus relaciones. Las flechas van del origen al destino.', 'Cliquez sur un nœud ou placez-y le focus (Entrée) pour examiner ses relations. Les flèches vont de la source vers la cible.', '点击节点或将焦点移到节点上（按 Enter）即可查看其关系。箭头由源节点指向目标节点。', 'İlişkilerini incelemek için bir düğüme tıklayın veya düğüme odaklanıp Enter’a basın. Oklar kaynaktan hedefe doğrudur.', 'Klik på en knude, eller sæt fokus på den (Enter), for at se dens relationer. Pilene peger fra kilde til mål.'],
+  'dkg.graphLabel': ['Knowledge graph: {nodes} nodes, {edges} relations', 'Wissensgraph: {nodes} Knoten, {edges} Beziehungen', 'Grafo de conocimiento: {nodes} nodos, {edges} relaciones', 'Graphe de connaissances : {nodes} nœuds, {edges} relations', '知识图谱：{nodes} 个节点，{edges} 条关系', 'Bilgi grafı: {nodes} düğüm, {edges} ilişki', 'Vidensgraf: {nodes} knuder, {edges} relationer'],
+  'dkg.idDegree': ['{id} · degree {n}', '{id} · Grad {n}', '{id} · grado {n}', '{id} · degré {n}', '{id} · 度数 {n}', '{id} · derece {n}', '{id} · grad {n}'],
+  'dkg.incoming': ['Incoming:', 'Eingehend:', 'Entrante:', 'Entrante :', '传入：', 'Gelen:', 'Indgående:'],
+  'dkg.nodeName': ['{type}: {label}', '{type}: {label}', '{type}: {label}', '{type} : {label}', '{type}：{label}', '{type}: {label}', '{type}: {label}'],
+  'dkg.noRelations': ['No relations.', 'Keine Beziehungen.', 'Sin relaciones.', 'Aucune relation.', '无关系。', 'İlişki yok.', 'Ingen relationer.'],
+  'dkg.noSelection': ['Select a node to see its details.', 'Wählen Sie einen Knoten aus, um seine Details zu sehen.', 'Seleccione un nodo para ver sus detalles.', 'Sélectionnez un nœud pour afficher ses détails.', '选择一个节点以查看其详情。', 'Ayrıntılarını görmek için bir düğüm seçin.', 'Vælg en knude for at se dens detaljer.'],
+  'dkg.outgoing': ['Outgoing:', 'Ausgehend:', 'Saliente:', 'Sortante :', '传出：', 'Giden:', 'Udgående:'],
+  'dkg.relations': ['Relations', 'Beziehungen', 'Relaciones', 'Relations', '关系', 'İlişkiler', 'Relationer'],
+  'dkg.search': ['Search nodes…', 'Knoten suchen…', 'Buscar nodos…', 'Rechercher un nœud…', '搜索节点…', 'Düğüm ara…', 'Søg efter knuder…'],
+  'dkg.searchLabel': ['Search nodes', 'Knoten suchen', 'Buscar nodos', 'Rechercher un nœud', '搜索节点', 'Düğüm ara', 'Søg efter knuder'],
+  'dkg.subtitle': ['Mock graph of decisions, KPIs, scenarios, processes, data sources and actors', 'Mock-Graph aus Entscheidungen, KPIs, Szenarien, Prozessen, Datenquellen und Akteuren', 'Grafo mock de decisiones, KPI, escenarios, procesos, fuentes de datos y actores', 'Graphe mock des décisions, KPI, scénarios, processus, sources de données et acteurs', '由决策、KPI、场景、流程、数据源和参与者构成的 Mock 图谱', 'Karar, KPI, senaryo, süreç, veri kaynağı ve aktörlerin mock grafı', 'Mock-graf over beslutninger, KPI’er, scenarier, processer, datakilder og aktører'],
+  'dkg.table': ['Nodes', 'Knoten', 'Nodos', 'Nœuds', '节点', 'Düğümler', 'Knuder'],
+  'dkg.thDegree': ['Degree', 'Grad', 'Grado', 'Degré', '度数', 'Derece', 'Grad'],
+  'dkg.thDescription': ['Description', 'Beschreibung', 'Descripción', 'Description', '描述', 'Açıklama', 'Beskrivelse'],
+  'dkg.thLabel': ['Label', 'Bezeichnung', 'Nombre', 'Libellé', '名称', 'Ad', 'Betegnelse'],
+  'dkg.thType': ['Type', 'Typ', 'Tipo', 'Type', '类型', 'Tür', 'Type'],
+  'dkg.title': ['Decision Knowledge Graph', 'Entscheidungs-Wissensgraph', 'Grafo de conocimiento de decisiones', 'Graphe de connaissances décisionnelles', '决策知识图谱', 'Karar Bilgi Grafı', 'Vidensgraf for beslutninger'],
+});

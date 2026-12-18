@@ -33,11 +33,11 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
   }, []);
 
   const subsystems = [
-    { name: 'Manufacturing DT', status: 'online' as SystemHealth },
-    { name: 'Logistics DT', status: 'online' as SystemHealth },
-    { name: 'MO-DSS Engine', status: health },
-    { name: 'Knowledge Graph', status: 'online' as SystemHealth },
-    { name: 'Data Pipeline', status: health === 'critical' ? 'warning' as SystemHealth : 'online' as SystemHealth },
+    { name: t('nav.valueChain'), status: 'online' as SystemHealth },
+    { name: t('nav.manufacturing'), status: 'online' as SystemHealth },
+    { name: t('status.moDssEngine'), status: health },
+    { name: t('status.knowledgeGraph'), status: 'online' as SystemHealth },
+    { name: t('status.dataPipeline'), status: health === 'critical' ? 'warning' as SystemHealth : 'online' as SystemHealth },
   ];
 
   return (
@@ -45,19 +45,20 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
       <Tooltip content={config.label} position="bottom">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 px-3 py-2 text-sm border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors"
+          className="flex items-center gap-2 p-2.5 sm:px-3 sm:py-2 text-sm border border-surface-200 rounded-lg hover:bg-surface-50 transition-colors"
           aria-label={config.label}
+          aria-expanded={isOpen}
         >
           <div className="relative">
             <Activity className={`w-4 h-4 ${config.color}`} />
             <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 ${config.bgColor} rounded-full ${health !== 'online' ? 'animate-pulse' : ''}`} />
           </div>
-          <ChevronDown className="w-4 h-4 text-surface-400" />
+          <ChevronDown className="hidden sm:block w-4 h-4 text-surface-400" />
         </button>
       </Tooltip>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-white border border-surface-200 rounded-lg shadow-lg py-2 z-50">
+        <div className="fixed inset-x-3 sm:absolute sm:inset-x-auto sm:right-0 mt-2 sm:w-64 bg-white border border-surface-200 rounded-lg shadow-lg py-2 z-50">
           <div className="px-4 py-2 border-b border-surface-100">
             <div className="flex items-center gap-2">
               <span className={`w-2.5 h-2.5 ${config.bgColor} rounded-full`} />
@@ -70,13 +71,13 @@ export default function SystemStatus({ health = 'online' }: SystemStatusProps) {
               return (
                 <div key={system.name} className="px-4 py-1.5 flex items-center justify-between">
                   <span className="text-sm text-surface-600">{system.name}</span>
-                  <span className={`w-2 h-2 ${sysConfig.bgColor} rounded-full`} />
+                  <span className={`w-2 h-2 ${sysConfig.bgColor} rounded-full`} role="img" aria-label={sysConfig.label} title={sysConfig.label} />
                 </div>
               );
             })}
           </div>
           <div className="px-4 py-2 border-t border-surface-100">
-            <p className="text-xs text-surface-500">Last updated: Just now</p>
+            <p className="text-xs text-surface-500">{t('status.lastUpdated', { time: t('time.justNow') })}</p>
           </div>
         </div>
       )}

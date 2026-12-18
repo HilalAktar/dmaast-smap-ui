@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { FileText, Printer, Download, X, Calendar, CheckSquare, RotateCcw } from 'lucide-react';
+import { FileText, Printer, Download, X, Calendar, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Tooltip from './Tooltip';
 
-interface ExportSection {
-  id: string;
-  label: string;
-  checked: boolean;
-}
+const SECTIONS = [
+  { id: 'summary', checked: true },
+  { id: 'metrics', checked: true },
+  { id: 'comparison', checked: true },
+  { id: 'impacts', checked: true },
+  { id: 'charts', checked: true },
+  { id: 'recommendations', checked: false },
+  { id: 'rawdata', checked: false },
+] as const;
+
+type ExportSection = { id: (typeof SECTIONS)[number]['id']; checked: boolean };
 
 interface ExportPanelProps {
   title?: string;
@@ -15,20 +22,14 @@ interface ExportPanelProps {
 }
 
 export default function ExportPanel({
-  title = 'Export Report',
-  reportTitle = 'Analysis Report',
+  title,
+  reportTitle: customReportTitle,
   onExport,
 }: ExportPanelProps) {
+  const { t, language, formatDate, formatDateTime } = useLanguage();
+  const reportTitle = customReportTitle ?? t('export.title');
   const [isOpen, setIsOpen] = useState(false);
-  const [sections, setSections] = useState<ExportSection[]>([
-    { id: 'summary', label: 'Executive Summary', checked: true },
-    { id: 'metrics', label: 'Key Metrics & KPIs', checked: true },
-    { id: 'comparison', label: 'Current vs. Scenario Comparison', checked: true },
-    { id: 'impacts', label: 'Impact Analysis', checked: true },
-    { id: 'charts', label: 'Charts & Visualizations', checked: true },
-    { id: 'recommendations', label: 'Recommendations', checked: false },
-    { id: 'rawdata', label: 'Raw Data Tables', checked: false },
-  ]);
+  const [sections, setSections] = useState<ExportSection[]>([...SECTIONS]);
 
   const toggleSection = (id: string) => {
     setSections(prev =>
@@ -46,7 +47,7 @@ export default function ExportPanel({
         if (printWindow) {
           printWindow.document.write(`
             <!DOCTYPE html>
-            <html>
+            <html lang="${language}">
               <head>
                 <title>${reportTitle}</title>
                 <style>
@@ -128,7 +129,7 @@ export default function ExportPanel({
               <body>
                 <div class="report-header">
                   <h1>${reportTitle}</h1>
-                  <p class="date">Generated: ${new Date().toLocaleString()}</p>
+                  <p class="date">${t('export.generated', { date: formatDateTime(new Date()) })}</p>
                 </div>
                 ${printContent.innerHTML}
               </body>
@@ -154,25 +155,26 @@ export default function ExportPanel({
 
   return (
     <>
-      <Tooltip content="Export as PDF or Print">
+      <Tooltip content={t('export.tooltip')}>
         <button
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-2 px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 rounded-lg transition-colors"
         >
           <FileText className="w-4 h-4" />
-          <span className="hidden sm:inline">Export</span>
+          <span>{t('common.export')}</span>
         </button>
       </Tooltip>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-surface-200">
-              <h2 className="text-lg font-semibold text-surface-900">{title}</h2>
-              <Tooltip content="Close export panel">
+              <h2 className="text-lg font-semibold text-surface-900">{title ?? t('export.title')}</h2>
+              <Tooltip content={t('export.close')} position="bottom">
                 <button
                   onClick={() => setIsOpen(false)}
                   className="p-2 text-surface-400 hover:text-surface-600 rounded-lg transition-colors"
+                  aria-label={t('export.close')}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -182,25 +184,25 @@ export default function ExportPanel({
             <div className="p-4">
               <div className="flex items-center gap-2 mb-4 text-sm text-surface-500">
                 <Calendar className="w-4 h-4" />
-                <span>Report Date: {new Date().toLocaleDateString()}</span>
+                <span>{t('export.reportDate', { date: formatDate(new Date()) })}</span>
               </div>
 
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-medium text-surface-700">Include Sections:</h3>
+                  <h3 className="text-sm font-medium text-surface-700">{t('export.include')}</h3>
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       onClick={selectAll}
-                      className="text-primary-600 hover:text-primary-700"
+                      className="btn-inline text-primary-600 hover:text-primary-700"
                     >
-                      Select All
+                      {t('export.selectAll')}
                     </button>
                     <span className="text-surface-300">|</span>
                     <button
                       onClick={selectNone}
-                      className="text-primary-600 hover:text-primary-700"
+                      className="btn-inline text-primary-600 hover:text-primary-700"
                     >
-                      Select None
+                      {t('export.selectNone')}
                     </button>
                   </div>
                 </div>
@@ -210,68 +212,54 @@ export default function ExportPanel({
                       key={section.id}
                       className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-50 cursor-pointer"
                     >
-                      <div
-                        onClick={() => toggleSection(section.id)}
-                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                          section.checked
-                            ? 'bg-primary-500 border-primary-500'
-                            : 'border-surface-300'
-                        }`}
-                      >
-                        {section.checked && (
-                          <CheckSquare className="w-4 h-4 text-white" />
-                        )}
-                      </div>
-                      <span className="text-sm text-surface-700">{section.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={section.checked}
+                        onChange={() => toggleSection(section.id)}
+                        className="h-4 w-4 flex-shrink-0 accent-primary-500"
+                      />
+                      <span className="text-sm text-surface-700">{t(`export.${section.id}`)}</span>
                     </label>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-4 border-t border-surface-200 bg-surface-50">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-surface-200 bg-surface-50">
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsOpen(false)}
                   className="px-4 py-2 text-sm text-surface-600 hover:bg-surface-200 rounded-lg transition-colors"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
-                  onClick={() => setSections([
-                    { id: 'summary', label: 'Executive Summary', checked: true },
-                    { id: 'metrics', label: 'Key Metrics & KPIs', checked: true },
-                    { id: 'comparison', label: 'Current vs. Scenario Comparison', checked: true },
-                    { id: 'impacts', label: 'Impact Analysis', checked: true },
-                    { id: 'charts', label: 'Charts & Visualizations', checked: true },
-                    { id: 'recommendations', label: 'Recommendations', checked: false },
-                    { id: 'rawdata', label: 'Raw Data Tables', checked: false },
-                  ])}
+                  onClick={() => setSections([...SECTIONS])}
                   className="flex items-center gap-1.5 px-3 py-2 text-sm text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Reset
+                  {t('common.reset')}
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <Tooltip content="Open print dialog">
+                <Tooltip content={t('export.printTooltip')}>
                   <button
                     onClick={() => handleExport('print')}
                     disabled={!sections.some(s => s.checked)}
                     className="flex items-center gap-2 px-4 py-2 text-sm border border-surface-200 rounded-lg hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Printer className="w-4 h-4" />
-                    Print
+                    {t('export.print')}
                   </button>
                 </Tooltip>
-                <Tooltip content="Download as PDF">
+                <Tooltip content={t('export.pdfTooltip')}>
                   <button
                     onClick={() => handleExport('pdf')}
                     disabled={!sections.some(s => s.checked)}
                     className="flex items-center gap-2 px-4 py-2 text-sm bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Download className="w-4 h-4" />
-                    Export PDF
+                    {t('export.pdf')}
                   </button>
                 </Tooltip>
               </div>

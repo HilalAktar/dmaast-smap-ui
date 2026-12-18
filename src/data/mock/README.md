@@ -7,12 +7,12 @@ deterministik ve açıkça işaretlenmiş mock veri taşır.
 
 | Dosya | Sayfa | İçerik |
 |---|---|---|
-| `manufacturingSimMock.ts` | `/digital-twin/manufacturing-sim` | Senaryo presetleri, parametre tanımları (ShockConfig adlarıyla), firma bazlı baseline, deterministik mock motor |
+| `manufacturingSimMock.ts` | `/digital-twin/manufacturing/simulation` (Manufacturing DT › Simulation sekmesi) | Senaryo presetleri, parametre tanımları (ShockConfig adlarıyla), firma bazlı baseline, deterministik mock motor |
 | `modssMock.ts` | `/decision-support/mo-dss` | Firma bazlı amaç fonksiyonları, Pareto aday çözümler, ağırlıklı sıralama, mock öneriler |
 | `sustainabilityMock.ts` | `/sustainability` | Skor kartı KPI'ları (birim/pencere/hedef), aylık trend, süreç kırılımı, döngüsellik aksiyonları |
 | `knowledgeGraphMock.ts` | `/knowledge-graph` | Karar–KPI–senaryo–veri kaynağı–aktör düğümleri ve ilişkileri, SVG yerleşim koordinatları |
-| `valueChainSimMock.ts` | `/digital-twin/value-chain-sim` | **(2026-10-12)** Value Chain Digital Twin arayüzünün birebir kopyası için mock motor: `getMockDemoMeta()` (= twin `GET /api/demo/metadata`) ve `runMockSimulation()` (= twin `POST /api/demo/simulate`); aynı JSON sözleşmesi, sentetik/deterministik değerler |
-| `valueChainHierarchy.ts` + `valueChainHierarchyData.ts` | `/digital-twin/value-chain-sim` | Maskeli demo ürününün (021XBXXXXXXF04) BOM **yapısı** (twin `hierarchyData.json`'dan üretilmiş) ve ağaç dönüştürücüsü; stok/süre/fiyat içermez |
+| `valueChainSimMock.ts` | `/digital-twin/value-chain/simulation` (Value Chain DT › Simulation sekmesi) | **(2026-10-12)** Value Chain Digital Twin arayüzünün birebir kopyası için mock motor: `getMockDemoMeta()` (= twin `GET /api/demo/metadata`) ve `runMockSimulation()` (= twin `POST /api/demo/simulate`); aynı JSON sözleşmesi, sentetik/deterministik değerler |
+| `valueChainHierarchy.ts` + `valueChainHierarchyData.ts` | `/digital-twin/value-chain/simulation` | Maskeli demo ürününün (021XBXXXXXXF04) BOM **yapısı** (twin `hierarchyData.json`'dan üretilmiş) ve ağaç dönüştürücüsü; stok/süre/fiyat içermez |
 
 Kurallar:
 
@@ -34,3 +34,8 @@ semantiği). Önceki `data/sim/` pre-generated artifact akışı bu sayfa taraf�
 kullanılmaz.
 
 Doğrulama: `node tests/mock-modules.verify.cjs` ve `node tests/qa-mock-pages.verify.cjs`
+
+Çeviri notu (2026-12-18): bu klasördeki metinler İngilizce kalır; ekranda `tMock` ile
+İngilizce metnin kendisi üzerinden yedi dile çözülür (`src/i18n/mockText.ts`,
+`src/i18n/messages/mockData*.ts`). Bir metni değiştirirseniz çevirisi düşer ve metin
+İngilizce görünür; karşılığını ilgili `mockData*.ts` dosyasına ekleyin.

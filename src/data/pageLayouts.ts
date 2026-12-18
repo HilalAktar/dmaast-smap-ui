@@ -184,15 +184,17 @@ export const PAGE_LAYOUTS: Record<PageId, PageLayoutConfig> = {
       superuser: ['production-throughput', 'yield-rate', 'defect-rate', 'cost-efficiency', 'completion-rate', 'production-output', 'oee-breakdown', 'machine-status', 'cycle-time-analysis', 'material-readiness', 'actual-vs-planned-hours'],
     },
   },
+  // T4.2 toplantisi 2026-12-17 (Isil): lojistik ayri bir ikiz sayfasi degil, Value Chain
+  // DT'nin icindeki bir sekmedir. Kayit defteri kimligi ayni kaldi (admin panelindeki
+  // kayitli ayarlar gecerli kalsin diye). Value Chain DT'de zaten bulunan uc KPI
+  // (delivery-accuracy, lead-time, inventory-turnover) buradan cikarildi: ayni ikizde
+  // bir KPI bir kez gorunur.
   logistics: {
     pageId: 'logistics',
-    label: 'Logistics DT',
+    label: 'Logistics',
     // Işıl onayi 2026-08-30 — CIKARILDI: fleet-utilization · transport-cost (arac/navlun
     // verisi iki firmada da yok) · route-performance (rota performansi MON listesinde yok)
     items: [
-      { id: 'delivery-accuracy', title: 'Delivery Accuracy', type: 'kpi' },
-      { id: 'lead-time', title: 'End-to-End Lead Time', type: 'kpi' },
-      { id: 'inventory-turnover', title: 'Inventory Value', type: 'kpi' },
       // KAM: Actual_Ship_Date 100% + Actual_Delivery_Date 99.2%.
       // JPB: Actual_Ship_Date yalniz 3.9%, DUREETRANS OLCULDU = %0 bos -> JPB'de yok
       { id: 'avg-transit-time', title: 'Avg Transit Time', type: 'kpi', scope: 'kam' },
@@ -206,50 +208,18 @@ export const PAGE_LAYOUTS: Record<PageId, PageLayoutConfig> = {
       { id: 'active-shipments', title: 'Active Shipments', type: 'card', scope: 'kam' },
     ],
     roleDefaults: {
-      manager: ['delivery-accuracy', 'lead-time', 'avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
-      engineer: ['delivery-accuracy', 'lead-time', 'inventory-turnover', 'avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
-      operator: ['delivery-accuracy', 'avg-transit-time', 'dispatch-conformity', 'shipment-stats', 'active-shipments'],
-      admin: ['delivery-accuracy', 'lead-time', 'inventory-turnover', 'avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
-      developer: ['delivery-accuracy', 'lead-time', 'shipment-stats', 'volume-trend', 'active-shipments'],
-      superuser: ['delivery-accuracy', 'lead-time', 'inventory-turnover', 'avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
+      manager: ['avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
+      engineer: ['avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
+      operator: ['avg-transit-time', 'dispatch-conformity', 'shipment-stats', 'active-shipments'],
+      admin: ['avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
+      developer: ['shipment-stats', 'volume-trend', 'active-shipments'],
+      superuser: ['avg-transit-time', 'late-delivery-rate', 'dispatch-conformity', 'shipment-stats', 'volume-trend', 'active-shipments'],
     },
   },
-  product: {
-    pageId: 'product',
-    label: 'Product DT',
-    // Işıl onayi 2026-08-30 — CIKARILDI: oee (Availability iki firmada da yok)
-    items: [
-      { id: 'yield-rate', title: 'Yield Rate', type: 'kpi' },
-      { id: 'defect-rate', title: 'Defect Rate', type: 'kpi' },
-      { id: 'production-throughput', title: 'Production Throughput', type: 'kpi' },
-      // JPB: Parts_Inspected_Qty (QTECheck) usable 33.8% — KAM'da ilk-gecis ayrimi yok
-      { id: 'first-pass-yield', title: 'First Pass Yield', type: 'kpi', scope: 'jpb' },
-      // JPB: Rework_Rate usable 100% (COFRAIS = RETCH payi)
-      { id: 'rework-rate', title: 'Rework Rate', type: 'kpi', scope: 'jpb' },
-      // JPB: Quality_Hold_Rate usable 98% (BLOCAGE'li lot payi)
-      { id: 'quality-hold-rate', title: 'Quality Hold Rate', type: 'kpi', scope: 'jpb' },
-      // KAM: Inspected_Qty usable 20.8% — kapsam dusuk ama tek kaynak burada
-      { id: 'inspection-coverage', title: 'Inspection Coverage', type: 'kpi', scope: 'kam' },
-      { id: 'quality-trend', title: 'Quality Trend by Batch', type: 'card' },
-      // JPB: TBL_CtrlCommande TypeDefaut/Defaut/Resolution — KAM'da hata TIPI yok, yalniz adet
-      { id: 'defect-distribution', title: 'Defect Distribution', type: 'card', scope: 'jpb' },
-      { id: 'product-variants', title: 'Product Variants Performance', type: 'card' },
-      // JPB: TBL_LOTIE — LOT %99,4 · CERTIF %28,1 · DATEREC/BLOCAGE/QTE %100.
-      //   KAM parti (lot) tutmuyor, bu tabloda tedarikci kolonu da yok
-      //   -> ayni kart KAM'da kurulamaz (Isil karari 2026-08-31).
-      { id: 'component-traceability', title: 'Component Traceability', type: 'card', scope: 'jpb' },
-      // KAM karsiligi AYRI yapi: Receipts.xlsx, 999 kabul / 150 parca, bes kolon da %100 dolu.
-      { id: 'receipt-inspection', title: 'Receipt Inspection', type: 'card', scope: 'kam' },
-    ],
-    roleDefaults: {
-      manager: ['yield-rate', 'defect-rate', 'first-pass-yield', 'rework-rate', 'quality-hold-rate', 'inspection-coverage', 'quality-trend', 'defect-distribution', 'product-variants', 'component-traceability', 'receipt-inspection'],
-      engineer: ['yield-rate', 'defect-rate', 'production-throughput', 'first-pass-yield', 'rework-rate', 'quality-hold-rate', 'inspection-coverage', 'quality-trend', 'defect-distribution', 'product-variants', 'component-traceability', 'receipt-inspection'],
-      operator: ['yield-rate', 'defect-rate', 'first-pass-yield', 'rework-rate', 'product-variants', 'component-traceability', 'receipt-inspection'],
-      admin: ['yield-rate', 'defect-rate', 'production-throughput', 'first-pass-yield', 'rework-rate', 'quality-hold-rate', 'inspection-coverage', 'quality-trend', 'defect-distribution', 'product-variants', 'component-traceability', 'receipt-inspection'],
-      developer: ['yield-rate', 'defect-rate', 'first-pass-yield', 'rework-rate', 'product-variants', 'component-traceability', 'receipt-inspection'],
-      superuser: ['yield-rate', 'defect-rate', 'production-throughput', 'first-pass-yield', 'rework-rate', 'quality-hold-rate', 'inspection-coverage', 'quality-trend', 'defect-distribution', 'product-variants', 'component-traceability', 'receipt-inspection'],
-    },
-  },
+  // KALDIRILDI 2026-12-18 — Product DT (T4.2 toplantisi 2026-12-17: urun ikizi kapsam
+  // disi; KIT uretim hizmetleri ikizini urun basina ikiz olmadan kuruyor, e-posta ile
+  // teyit edecek). Kalemleri, JPB izlenebilirlik ve KAM mal kabul tablolariyla birlikte
+  // git gecmisinde: 063c2d4 src/data/pageLayouts.ts + src/pages/digital-twin/ProductDT.tsx
   // MOCK — kullanıcı kararı (Asrınalp Şahin, 2026-09-17): "planned" boş sayfa, adına
   // uygun MOCK skor kartıyla dolduruldu (src/data/mock/sustainabilityMock.ts).
   // Işıl kararının (2026-08-30) gerekçesi geçerli kalır ve sayfada görünür: enerji/karbon/
@@ -404,31 +374,6 @@ const PAGE_LOCAL_KPIS: Record<string, KpiData> = {
     dataSource: 'JPB · TBL_CtrlCommande BLCOCCheck — usable 81.1%',
     sparklineData: [94.0, 94.6, 95.0, 95.2, 95.6, 95.8, 96.0, 96.1],
   },
-  'quality-hold-rate': {
-    id: 'quality-hold-rate',
-    label: 'Quality Hold Rate',
-    value: 3.7,
-    unit: '%',
-    trend: -0.5,
-    target: 2,
-    cluster: 'resource',
-    definition: 'Share of received lots placed on quality hold.',
-    dataSource: 'JPB · CALCULATED share of lots with BLOCAGE — usable 98%',
-    sparklineData: [5.1, 4.8, 4.5, 4.3, 4.0, 3.9, 3.8, 3.7],
-  },
-  'inspection-coverage': {
-    id: 'inspection-coverage',
-    label: 'Inspection Coverage',
-    value: 20.8,
-    unit: '%',
-    trend: 0.9,
-    target: 40,
-    cluster: 'resource',
-    definition:
-      'Share of received quantity that was inspected. Coverage in the source data is low — read as an indicator, not a guarantee.',
-    dataSource: 'KAM · Receipts Inspected Qty — usable 20.8%',
-    sparklineData: [18.1, 18.6, 19.2, 19.5, 20.0, 20.3, 20.6, 20.8],
-  },
   'avg-transit-time': {
     id: 'avg-transit-time',
     label: 'Avg Transit Time',
@@ -444,26 +389,6 @@ const PAGE_LOCAL_KPIS: Record<string, KpiData> = {
    * hicbir sayfanin kayit defterinde yoktular (cizilmiyorlardi) ve KAM/JPB KPI
    * tablolarinda da karsiliklari yok. Filo, tasima maliyeti, su ve geri donusum
    * gostergesi iki firmanin verisinde de bulunmuyor. */
-  'first-pass-yield': {
-    id: 'first-pass-yield',
-    label: 'First Pass Yield',
-    value: 96.5,
-    unit: '%',
-    trend: 1.2,
-    target: 98,
-    cluster: 'cost',
-    sparklineData: [94, 94.5, 95, 95.5, 96, 96.2, 96.4, 96.5],
-  },
-  'rework-rate': {
-    id: 'rework-rate',
-    label: 'Rework Rate',
-    value: 2.4,
-    unit: '%',
-    trend: -0.8,
-    target: 2.0,
-    cluster: 'cost',
-    sparklineData: [4.0, 3.5, 3.2, 3.0, 2.8, 2.6, 2.5, 2.4],
-  },
 };
 
 const kpiCatalog = new Map<string, KpiData>([

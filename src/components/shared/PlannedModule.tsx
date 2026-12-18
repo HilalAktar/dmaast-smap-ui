@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Clock } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Header from '../layout/Header';
 
 interface PlannedModuleProps {
@@ -21,24 +22,28 @@ interface PlannedModuleProps {
  * Işıl kararı (2026-08-30): karşılığı olmayan modül uydurma veriyle doldurulmaz,
  * "planned" işaretiyle ve gerekçesiyle boş bırakılır.
  */
-export default function PlannedModule({
-  title,
-  heading,
-  reason,
-  icon: Icon = Clock,
-}: PlannedModuleProps) {
+export default function PlannedModule({ title, ...notice }: PlannedModuleProps) {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen">
-      <Header title={title} subtitle="Planned module" />
+      <Header title={title} subtitle={t('common.plannedModule')} />
+      <PlannedNotice {...notice} />
+    </div>
+  );
+}
 
-      <div className="flex items-center justify-center px-6 py-24">
+/** Ayni bos durum, sayfa basligi olmadan: bir sayfanin sekmesi planlaniyorsa kullanilir. */
+export function PlannedNotice({ heading, reason, icon: Icon = Clock }: Omit<PlannedModuleProps, 'title'>) {
+  const { t } = useLanguage();
+  return (
+      <div className="flex items-center justify-center px-6 py-12 sm:py-24">
         <div className="max-w-xl text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-100">
             <Icon className="h-8 w-8 text-surface-400" />
           </div>
 
           <span className="mt-6 inline-block rounded-full border border-surface-300 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-surface-500">
-            Planned
+            {t('common.planned')}
           </span>
 
           <h2 className="mt-4 text-xl font-semibold text-surface-900">{heading}</h2>
@@ -48,6 +53,5 @@ export default function PlannedModule({
           )}
         </div>
       </div>
-    </div>
   );
 }

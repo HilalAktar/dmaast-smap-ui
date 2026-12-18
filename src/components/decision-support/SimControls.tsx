@@ -16,10 +16,9 @@ import type { ShockConfig } from '../../data/sim/simContract';
  * live twin — so these controls bind to the live source later with NO rewrite.
  */
 
-type Translate = (key: string) => string;
+type Translate = (key: string, fallback: string) => string;
 function tx(t: Translate, key: string, fallback: string): string {
-  const out = t(key);
-  return out === key ? fallback : out;
+  return t(key, fallback);
 }
 
 // Canonical display order (matches ShockConfig); only keys present in the loaded
@@ -68,7 +67,7 @@ export default function SimControls({
   onReset,
   busy = false,
 }: SimControlsProps) {
-  const { t } = useLanguage();
+  const { tData: t } = useLanguage();
 
   const keys = SHOCK_ORDER.filter((k) => k in baselineShocks).map(String);
   const hasOverride = keys.some((k) => (overrides[k] ?? 0) !== 0);

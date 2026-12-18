@@ -44,6 +44,10 @@ import { PAGE_LAYOUTS } from './pageLayouts';
  *    (JPB_UC_Data) bulunur ve tum kolon adlari 2026-09-09'da oradan
  *    dogrulanmistir. Backend entegrasyonu Clipper tablolarinin TAM surumune
  *    baglanmalidir. (bkz. RISK/SINIR)
+ *
+ * 2026-12-18: Product DT sayfasi kaldirildi (T4.2 toplantisi 2026-12-17). Yalniz o
+ * sayfada cizilen kartlarin kayitlari buradan da cikarildi (git: cf1e0b5); baska
+ * sayfalarda da gorunen KPI'larin sayfa listesinden 'product' dusuruldu.
  * ============================================================================
  */
 
@@ -104,7 +108,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   // -- production-throughput ------------------------------------------------
   {
     cardId: 'production-throughput', title: 'Production Throughput', itemType: 'kpi',
-    scope: 'both', pages: ['dashboard', 'value-chain', 'manufacturing', 'product'],
+    scope: 'both', pages: ['dashboard', 'value-chain', 'manufacturing'],
     company: 'kam', erp: 'IFS',
     sourceTable: 'Shop Orders - Assembly', columns: ['Completed Qty', 'Lot Size', 'Finish Date'],
     measure: 'Uretilen adet (Completed Qty). units/day icin GUNLUK zaman temeli yok.',
@@ -113,7 +117,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   },
   {
     cardId: 'production-throughput', title: 'Production Throughput', itemType: 'kpi',
-    scope: 'both', pages: ['dashboard', 'value-chain', 'manufacturing', 'product'],
+    scope: 'both', pages: ['dashboard', 'value-chain', 'manufacturing'],
     company: 'jpb', erp: 'Clipper',
     sourceTable: 'TBLVIEW_NBPOINT_SUIVIPROD', columns: ['NBPIE', 'NAF', 'PHASE'],
     measure: 'Uretilen parca adedi (NBPIE). 5.779 satir.',
@@ -124,7 +128,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   // -- defect-rate (iki firmada da GERCEK) ----------------------------------
   {
     cardId: 'defect-rate', title: 'Defect Rate', itemType: 'kpi',
-    scope: 'both', pages: ['dashboard', 'manufacturing', 'product'],
+    scope: 'both', pages: ['dashboard', 'manufacturing'],
     company: 'kam', erp: 'IFS',
     sourceTable: 'Receipts', columns: ['Scrapped Qty', 'Arrived Qty'],
     measure: 'Scrapped Qty / Arrived Qty (kabul edilen mala gore hurda payi)', unit: '%',
@@ -133,7 +137,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   },
   {
     cardId: 'defect-rate', title: 'Defect Rate', itemType: 'kpi',
-    scope: 'both', pages: ['dashboard', 'manufacturing', 'product'],
+    scope: 'both', pages: ['dashboard', 'manufacturing'],
     company: 'jpb', erp: 'Clipper',
     sourceTable: 'TBLVIEW_NBPOINT_SUIVIPROD', columns: ['NBPIEABIME', 'NBPIE'],
     measure: 'NBPIEABIME / NBPIE (hasarli parca / toplam parca)', unit: '%',
@@ -144,7 +148,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   // -- yield-rate -----------------------------------------------------------
   {
     cardId: 'yield-rate', title: 'Yield Rate', itemType: 'kpi',
-    scope: 'both', pages: ['manufacturing', 'product'],
+    scope: 'both', pages: ['manufacturing'],
     company: 'kam', erp: 'IFS',
     sourceTable: 'Shop Orders - Assembly', columns: ['Completed Qty', 'Lot Size', 'Operation Scrapped'],
     measure: 'Iyi adet / baslatilan adet. KAM"da baslatilan-vs-iyi ayrimi net degil.', unit: '%',
@@ -153,7 +157,7 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   },
   {
     cardId: 'yield-rate', title: 'Yield Rate', itemType: 'kpi',
-    scope: 'both', pages: ['manufacturing', 'product'],
+    scope: 'both', pages: ['manufacturing'],
     company: 'jpb', erp: 'Clipper',
     sourceTable: 'TBLVIEW_NBPOINT_SUIVIPROD', columns: ['NBPIE', 'NBPIEABIME'],
     measure: 'NBPIE / (NBPIE + NBPIEABIME) (saglam parca payi)', unit: '%',
@@ -306,48 +310,12 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   },
 
   // -- first-pass-yield (JPB) -----------------------------------------------
-  {
-    cardId: 'first-pass-yield', title: 'First Pass Yield', itemType: 'kpi',
-    scope: 'jpb', pages: ['product'],
-    company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_CtrlCommande', columns: ['QTECheck', 'QTELOTIE', 'QTEAF'],
-    measure: 'Ilk kontrolde gecen (kontrol edilen) parca payi', unit: '%',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_CtrlCommande (order control table).csv`,
-    note: 'Parts_Inspected_Qty (QTECheck) usable %33,8 — kapsam dusuk. KAM"da ilk-gecis ayrimi yok.',
-  },
 
   // -- rework-rate (JPB) ----------------------------------------------------
-  {
-    cardId: 'rework-rate', title: 'Rework Rate', itemType: 'kpi',
-    scope: 'jpb', pages: ['product'],
-    company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_POINT / TBL_GAMME', columns: ['COFRAIS'],
-    measure: 'COFRAIS = RETCH (retouch/rework) olan islem payi', unit: '%',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_POINT (workstation-operation point table).csv`,
-    note: 'usable %100 (COFRAIS masraf kodu RETCH payi).',
-  },
 
   // -- quality-hold-rate (JPB) ----------------------------------------------
-  {
-    cardId: 'quality-hold-rate', title: 'Quality Hold Rate', itemType: 'kpi',
-    scope: 'jpb', pages: ['product'],
-    company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_LOTIE (TBL_Qual_Blocage ile join)', columns: ['BLOCAGE', 'QTE'],
-    measure: 'BLOCAGE"li (kalite bekletme) lot payi', unit: '%',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_LOTIE (batch table).csv · TBL_Qual_Blocage (quality blocking table).csv`,
-    note: 'usable %98. BLOCAGE=101 -> QUARANTAINE (TBL_Qual_Blocage COPAR/DESPAR). alerts.ts jpb-quarantine ile ayni kaynak.',
-  },
 
   // -- inspection-coverage (KAM) --------------------------------------------
-  {
-    cardId: 'inspection-coverage', title: 'Inspection Coverage', itemType: 'kpi',
-    scope: 'kam', pages: ['product'],
-    company: 'kam', erp: 'IFS',
-    sourceTable: 'Receipts', columns: ['Inspected Qty', 'Qty to Inspect', 'Arrived Qty'],
-    measure: 'Muayene edilen miktar / kabul edilen miktar', unit: '%',
-    sourceStatus: 'real', verifiedIn: `${KAM}/Receipts.csv`,
-    note: 'usable %20,8 — kapsam dusuk, gosterge olarak okunmali (garanti degil).',
-  },
 
   // ==========================================================================
   // KATALOGDA OLAN AMA HICBIR SAYFA KAYIT DEFTERINDE OLMAYAN KPI'lar
@@ -547,62 +515,6 @@ export const DATA_SOURCES: DataSourceBinding[] = [
   // ==========================================================================
   // KARTLAR — Product DT
   // ==========================================================================
-  {
-    cardId: 'quality-trend', title: 'Quality Trend by Batch', itemType: 'card',
-    scope: 'both', pages: ['product'], company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_LOTIE / TBL_CtrlCommande', columns: ['BLOCAGE', 'DATEREC', 'QTECheck'],
-    measure: 'Parti (lot) bazinda kalite egilimi',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_LOTIE (batch table).csv`,
-    note: 'JPB parti tutar (LOT); KAM parti tutmaz -> egilim JPB"de anlamli.',
-  },
-  {
-    cardId: 'quality-trend', title: 'Quality Trend by Batch', itemType: 'card',
-    scope: 'both', pages: ['product'], company: 'kam', erp: 'IFS',
-    sourceTable: 'Receipts', columns: ['Inspected Qty', 'Approved Date', 'Inspection Code'],
-    measure: 'Kabul bazinda kalite egilimi (KAM parti tutmaz)',
-    sourceStatus: 'uncertain', verifiedIn: `${KAM}/Receipts.csv`,
-    note: 'KAM"da lot/batch izi yok; kabul bazinda yaklasik, "batch" ekseni JPB kadar guvenilir degil.',
-  },
-  {
-    cardId: 'defect-distribution', title: 'Defect Distribution', itemType: 'card',
-    scope: 'jpb', pages: ['product'], company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_CtrlCommande', columns: ['TypeDefaut', 'Defaut', 'Resolution'],
-    measure: 'Hata TIPI dagilimi (Supply/Etiquette/Quantite/Visuel...)',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_CtrlCommande (order control table).csv`,
-    note: 'alerts.ts jpb-quality-nonconformity ile ayni kaynak. KAM"da hata TIPI yok, yalniz adet.',
-  },
-  {
-    cardId: 'product-variants', title: 'Product Variants Performance', itemType: 'card',
-    scope: 'both', pages: ['product'], company: 'kam', erp: 'IFS',
-    sourceTable: 'Ext Customer Order Lines / Inventory Parts', columns: ['Sales Part No', 'Configuration ID', 'Part No'],
-    measure: 'Urun varyanti bazinda performans',
-    sourceStatus: 'uncertain', verifiedIn: `${KAM}/Ext Customer Order Lines.csv`,
-    note: 'Varyant/konfigurasyon kirilimi net degil; performans metrigi belirsiz.',
-  },
-  {
-    cardId: 'product-variants', title: 'Product Variants Performance', itemType: 'card',
-    scope: 'both', pages: ['product'], company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_AFFAIRE', columns: ['PIECE', 'MODELE'],
-    measure: 'Urun modeli (MODELE) bazinda performans',
-    sourceStatus: 'uncertain', verifiedIn: `${JPB}/TBL_AFFAIRE (business table).csv`,
-    note: 'MODELE/PIECE kolonu var ama performans metrigine baglanan olcum belirsiz.',
-  },
-  {
-    cardId: 'component-traceability', title: 'Component Traceability', itemType: 'card',
-    scope: 'jpb', pages: ['product'], company: 'jpb', erp: 'Clipper',
-    sourceTable: 'TBL_LOTIE', columns: ['LOT', 'CERTIF', 'DATEREC', 'BLOCAGE', 'QTE', 'COARTI'],
-    measure: 'Parti izlenebilirligi (lot -> sertifika -> blokaj -> tarih)',
-    sourceStatus: 'real', verifiedIn: `${JPB}/TBL_LOTIE (batch table).csv`,
-    note: 'LOT %99,4 · CERTIF %28,1 · DATEREC/BLOCAGE/QTE %100. KAM parti tutmaz ve bu tabloda tedarikci kolonu yok -> KAM"da kurulamaz.',
-  },
-  {
-    cardId: 'receipt-inspection', title: 'Receipt Inspection', itemType: 'card',
-    scope: 'kam', pages: ['product'], company: 'kam', erp: 'IFS',
-    sourceTable: 'Receipts', columns: ['Inspected Qty', 'Qty to Inspect', 'Arrived Qty', 'Inspection Code', 'QC Analyst'],
-    measure: 'Kabul muayenesi (kabul basi muayene sonucu)',
-    sourceStatus: 'real', verifiedIn: `${KAM}/Receipts.csv`,
-    note: '999 kabul / 150 parca; bes kolon da %100 dolu. component-traceability"nin KAM karsiligi (ayri yapi).',
-  },
 
   // ==========================================================================
   // WIDGET'lar — Dashboard (KPI birlestirici veya mock diyagram)

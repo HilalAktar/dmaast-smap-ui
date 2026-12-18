@@ -1,11 +1,12 @@
-/**
- * t() eksik anahtarda HAM ANAHTARI döndürür. Bu sarmalayıcı, anahtar sözlükte
- * yoksa kullanıcıya ham key sızdırmak yerine İngilizce literal'e düşer
- * (ValueChainSim / SimControls / dataLabels `resolve` ile aynı desen, tek yerde).
- */
-export type Translate = (key: string) => string;
+import type { Translator } from './translate';
 
-export function tx(t: Translate, key: string, fallback: string): string {
-  const out = t(key);
-  return out === key ? fallback : out;
+/**
+ * Sozlukte karsiligi yoksa Ingilizce metne duser. Yalniz artik kullanilmayan eski
+ * simulasyon bilesenleri (SimControls, SimHierarchyTree) icin duruyor; yeni kod
+ * `t('anahtar')` kullanir ve metni src/i18n/messages altina yazar.
+ */
+export type Translate = Translator['tData'];
+
+export function tx(tData: Translate, key: string, fallback: string): string {
+  return tData(key, fallback);
 }

@@ -1,5 +1,4 @@
 import { useLanguage } from '../../contexts/LanguageContext';
-import { tEntityType } from '../../i18n/dataLabels';
 import type { SimHierarchy } from '../../data/sim/simContract';
 
 /**
@@ -18,10 +17,9 @@ import type { SimHierarchy } from '../../data/sim/simContract';
  * (dataLabels/i18n). No numbers are altered or invented.
  */
 
-type Translate = (key: string) => string;
+type Translate = (key: string, fallback: string) => string;
 function tx(t: Translate, key: string, fallback: string): string {
-  const out = t(key);
-  return out === key ? fallback : out;
+  return t(key, fallback);
 }
 
 const asStr = (v: unknown, d = ''): string => (typeof v === 'string' ? v : d);
@@ -82,7 +80,7 @@ function TreeNode({ node, levels, depth, visited, t }: TreeNodeProps) {
     <li className="relative">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1">
         <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${accent}`}>
-          {tEntityType(t, node.entityType)}
+          {t(`vcsim.entity.${node.entityType}`, node.entityType)}
         </span>
         <span className="text-sm font-medium text-surface-900">{node.partDesc || node.partNo}</span>
         {node.partNo && node.partDesc && (
@@ -129,7 +127,7 @@ export interface SimHierarchyTreeProps {
 }
 
 export default function SimHierarchyTree({ hierarchy, productId }: SimHierarchyTreeProps) {
-  const { t } = useLanguage();
+  const { tData: t } = useLanguage();
   const levels = (hierarchy.levels ?? {}) as Record<string, Record<string, unknown>>;
 
   // Root: explicit FinishedGood → last of assembly_plan_order → productId.

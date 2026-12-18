@@ -1,4 +1,4 @@
-import type { UserRole } from '../contexts/RoleContext';
+import type { RolePermissions, UserRole } from '../contexts/RoleContext';
 import type { Company } from '../contexts/CompanyContext';
 import type { PageId } from '../types/pageLayout';
 import { PAGE_LAYOUTS, getCompanyItems, getCompanyRoleDefaults } from './pageLayouts';
@@ -28,29 +28,40 @@ export interface AppPage {
   key: string;
   /** Gezinme yolu */
   path: string;
-  /** Panelde gorunen ad */
+  /** Ingilizce ad; ekranda tModule ile menudeki cevirisi gosterilir (tek ad) */
   label: string;
-  /** Gruplama basligi */
-  group: string;
+  /** Gruplama basligi — cevirisi `admin.group.<ad>` */
+  group: 'Overview' | 'Digital Twins' | 'Decision Support' | 'Support';
   /** pageLayouts kaydi varsa kart duzenlemesi acilir */
   layoutId?: PageId;
   /** Icerigi kasitli bos birakilan modul — kart yapilandirmasi yok */
   planned?: boolean;
+  /**
+   * Ust sayfanin anahtari. Verilirse bu kayit menude ayri bir oge degil, o sayfanin
+   * icindeki bir sekmedir. T4.2 toplantisi 2026-12-17: Operations'ta yalniz iki ikiz
+   * (Value Chain DT, Manufacturing DT) kalir; lojistik ve simulasyon onlarin altindadir.
+   * Admin panelinde rol bazinda acilip kapanabilmesi icin kendi anahtarini korur.
+   */
+  parent?: string;
+  /** Sekmenin adresteki ve etiketteki adi (`dt.tab.<ad>`) */
+  tab?: 'logistics' | 'simulation';
+  /** Sekmeyi gorebilmek icin gereken rol izni */
+  permission?: keyof RolePermissions;
 }
 
 export const APP_PAGES: AppPage[] = [
   { key: 'dashboard', path: '/dashboard', label: 'Dashboard', group: 'Overview', layoutId: 'dashboard' },
 
   { key: 'value-chain', path: '/digital-twin/value-chain', label: 'Value Chain DT', group: 'Digital Twins', layoutId: 'value-chain' },
+  { key: 'logistics', path: '/digital-twin/value-chain/logistics', label: 'Logistics', group: 'Digital Twins', layoutId: 'logistics', parent: 'value-chain', tab: 'logistics' },
+  { key: 'value-chain-sim', path: '/digital-twin/value-chain/simulation', label: 'Value Chain Simulation', group: 'Digital Twins', parent: 'value-chain', tab: 'simulation', permission: 'canAccessCDTSimulations' },
   { key: 'manufacturing', path: '/digital-twin/manufacturing', label: 'Manufacturing DT', group: 'Digital Twins', layoutId: 'manufacturing' },
-  { key: 'logistics', path: '/digital-twin/logistics', label: 'Logistics DT', group: 'Digital Twins', layoutId: 'logistics' },
-  { key: 'product', path: '/digital-twin/product', label: 'Product DT', group: 'Digital Twins', layoutId: 'product' },
-  // 2026-09-17 (kullanıcı kararı, Asrınalp Şahin): "planned" işaretleri kaldırıldı — bu sayfalar artık
-  // mock içerik taşır (src/data/mock/*). value-chain-sim 2026-10-12'den itibaren twin arayüzünün birebir kopyası + mock motor (src/data/mock/valueChainSimMock.ts), backend yok.
-  // Mock sayfalarin kart duzeni pageLayouts kaydina baglandi (layoutId) — admin paneli kartlari acip kapatabilir.
-  { key: 'value-chain-sim', path: '/digital-twin/value-chain-sim', label: 'Value Chain Simulation', group: 'Digital Twins' },
-  { key: 'manufacturing-sim', path: '/digital-twin/manufacturing-sim', label: 'Manufacturing Simulation', group: 'Digital Twins', layoutId: 'manufacturing-sim' },
+  { key: 'manufacturing-sim', path: '/digital-twin/manufacturing/simulation', label: 'Manufacturing Simulation', group: 'Digital Twins', layoutId: 'manufacturing-sim', parent: 'manufacturing', tab: 'simulation', permission: 'canAccessCDTSimulations' },
 
+  // 2026-09-17 (kullanıcı kararı, Asrınalp Şahin): "planned" işaretleri kaldırıldı — bu sayfalar ve
+  // iki simulasyon sekmesi mock içerik taşır (src/data/mock/*). Value Chain Simulation 2026-10-12'den
+  // itibaren twin arayüzünün birebir kopyası + mock motor (src/data/mock/valueChainSimMock.ts), backend yok.
+  // Mock sayfalarin kart duzeni pageLayouts kaydina baglandi (layoutId) — admin paneli kartlari acip kapatabilir.
   { key: 'mo-dss', path: '/decision-support/mo-dss', label: 'MO-DSS', group: 'Decision Support', layoutId: 'mo-dss' },
   { key: 'sustainability', path: '/sustainability', label: 'Sustainability Assessment', group: 'Decision Support', layoutId: 'sustainability' },
   { key: 'knowledge-graph', path: '/knowledge-graph', label: 'Decision Knowledge Graph', group: 'Decision Support' },
@@ -59,6 +70,25 @@ export const APP_PAGES: AppPage[] = [
   { key: 'terminology', path: '/terminology', label: 'Glossary', group: 'Support' },
   { key: 'help', path: '/help', label: 'Help & Training', group: 'Support' },
 ];
+
+/** Bir sayfanin icindeki sekmeler */
+export function getPageSections(parentKey: string): AppPage[] {
+  return APP_PAGES.filter((p) => p.parent === parentKey);
+}
+
+/**
+ * Tasinan ya da kaldirilan sayfalarin eski adresleri. Kayitli yer imleri ve disaridan
+ * verilmis baglantilar bosa dusmesin diye yeni yerine yonlendirilir.
+ */
+export const LEGACY_PATHS: Record<string, string> = {
+  '/digital-twin/logistics': '/digital-twin/value-chain/logistics',
+  '/digital-twin/value-chain-sim': '/digital-twin/value-chain/simulation',
+  '/digital-twin/manufacturing-sim': '/digital-twin/manufacturing/simulation',
+  '/decision-support/value-chain-sim': '/digital-twin/value-chain/simulation',
+  '/decision-support/manufacturing-sim': '/digital-twin/manufacturing/simulation',
+  // Product DT kaldirildi; verim ve hata KPI'lari Manufacturing DT'dedir
+  '/digital-twin/product': '/digital-twin/manufacturing',
+};
 
 export interface AdminConfig {
   /** rol -> gorunur sayfa anahtarlari */

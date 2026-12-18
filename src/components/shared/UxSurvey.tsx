@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Check, RotateCcw, CalendarClock } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useRole } from '../../contexts/RoleContext';
-import { tx } from '../../i18n/tx';
+import { useRole, type UserRole } from '../../contexts/RoleContext';
+import { tMock } from '../../i18n/mockText';
 import { MockDataBadge } from './MockDataBadge';
 import {
   LIKERT_LABELS,
+  SO13_UPLIFT,
   SURVEY_INSTRUMENTS,
   SURVEY_MOCK_PROVENANCE,
   SurveyInstrumentId,
@@ -28,13 +29,29 @@ interface ResponseLogEntry {
   id: number;
   instrument: SurveyInstrumentId;
   score: number | null;
-  role: string;
+  role: UserRole;
   at: Date;
 }
 
+/** SUS puani 0-100 arasindadir (computeSusScore) */
+const SUS_MAX = 100;
+
+/*
+ * Bes secenek: dar yerde alt alta (etiket radyonun yaninda), yer varsa bes sutun
+ * (etiket radyonun altinda). Olcu ekran degil, anketin kendi genisligidir (grid-box,
+ * src/index.css); rem oldugu icin buyuk yazi ayarinda sutunlara daha gec gecilir.
+ * Sinif adlari tam yazilir: Tailwind parcalardan kurulan adi goremez.
+ */
+const OPTION_GRID = 'grid grid-cols-1 gap-1.5 [@container(min-width:34rem)]:grid-cols-5';
+const OPTION_BOX =
+  'flex items-center gap-2 min-w-0 rounded-md border px-2.5 py-1.5 text-xs cursor-pointer transition-colors [@container(min-width:34rem)]:flex-col [@container(min-width:34rem)]:gap-1 [@container(min-width:34rem)]:px-1.5 [@container(min-width:34rem)]:py-2 [@container(min-width:34rem)]:text-center';
+
 export default function UxSurvey() {
-  const { t } = useLanguage();
+  const tr = useLanguage();
+  const { t, formatNumber, formatPercent, formatTime } = tr;
   const { role } = useRole();
+  // Ayni sayfada iki kopya olsa da radyo gruplari ve etiketler karismasin
+  const uid = useId();
 
   const [activeId, setActiveId] = useState<SurveyInstrumentId>('sus');
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -61,6 +78,7 @@ export default function UxSurvey() {
 
   const target = active.benchmark !== null ? susTargetScore(active.benchmark) : null;
   const meetsTarget = score !== null && target !== null && score >= target;
+  const uplift = formatPercent(Math.round((SO13_UPLIFT - 1) * 100));
 
   const pick = (itemId: string, value: number) => {
     setAnswers((prev) => ({ ...prev, [itemId]: value }));
@@ -86,115 +104,128 @@ export default function UxSurvey() {
   };
 
   const switchTo = (id: SurveyInstrumentId) => {
+    // Acik sekmeye yeniden basmak verilen cevaplari silmesin
+    if (id === activeId) return;
     setActiveId(id);
     setAnswers({});
     setSubmitted(null);
   };
 
+  const shortNameOf = (id: SurveyInstrumentId) =>
+    SURVEY_INSTRUMENTS.find((i) => i.id === id)?.shortName ?? id.toUpperCase();
+
+  const panelId = `${uid}-panel`;
+
   return (
-    <section aria-label={tx(t, 'survey.title', 'User Experience Survey')} className="flex flex-col h-full min-h-0">
+    <section aria-label={t('survey.title')} className="min-w-0">
       <div className="flex items-center justify-end mb-3">
         <MockDataBadge />
       </div>
 
       <p className="text-xs text-surface-600 mb-3">
-        {tx(
-          t,
-          'survey.intro',
-          'Standardised usability instruments administered from within the platform, supporting the SO1.3 satisfaction KPI. Responses remain in this session.',
-        )}
+        {t('survey.intro')}
       </p>
 
       {/* Araç seçimi */}
       <div
         role="tablist"
-        aria-label={tx(t, 'survey.instruments', 'Survey instruments')}
-        className="flex flex-wrap gap-1.5 mb-3"
+        aria-label={t('survey.instruments')}
+        className="flex flex-wrap gap-1.5 mb-4"
       >
         {SURVEY_INSTRUMENTS.map((inst) => {
           const isActive = inst.id === activeId;
           return (
             <button
               key={inst.id}
+              id={`${uid}-tab-${inst.id}`}
               role="tab"
               type="button"
               aria-selected={isActive}
+              aria-controls={panelId}
               onClick={() => switchTo(inst.id)}
-              title={inst.name}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
+              title={tMock(tr, inst.name)}
+              className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 isActive
-                  ? 'bg-primary-600 text-white border-primary-600'
+                  ? 'bg-primary-600 text-white border-primary-600 font-semibold'
                   : 'bg-white text-surface-700 border-surface-200 hover:bg-surface-50'
               }`}
             >
               {inst.shortName}
               {!inst.implemented && (
-                <span className="ml-1 opacity-70" aria-hidden="true">
-                  ·
-                </span>
+                <>
+                  <CalendarClock className="w-3 h-3" aria-hidden="true" />
+                  <span className="sr-only">({t('common.planned')})</span>
+                </>
               )}
             </button>
           );
         })}
       </div>
 
-      <div className="overflow-y-auto flex-1 min-h-0 pr-1">
+      <div id={panelId} role="tabpanel" aria-labelledby={`${uid}-tab-${active.id}`} className="grid-box">
         {active.implemented ? (
           <>
-            <fieldset className="border-0 p-0 m-0">
-              <legend className="sr-only">{active.name}</legend>
-              <ol className="space-y-3">
-                {active.items.map((item, idx) => (
-                  <li key={item.id}>
-                    <p className="text-xs text-surface-800 mb-1.5">
-                      <span className="text-surface-400 mr-1">{idx + 1}.</span>
-                      {item.text}
-                    </p>
-                    <div
-                      role="radiogroup"
-                      aria-label={item.text}
-                      className="flex gap-1"
-                    >
-                      {LIKERT_LABELS.map((label, i) => {
-                        const value = i + 1;
-                        const chosen = answers[item.id] === value;
-                        return (
-                          <button
-                            key={value}
-                            type="button"
-                            role="radio"
-                            aria-checked={chosen}
-                            aria-label={`${value} — ${label}`}
-                            title={label}
-                            onClick={() => pick(item.id, value)}
-                            className={`w-8 h-8 text-xs rounded-md border transition-colors ${
-                              chosen
-                                ? 'bg-primary-600 text-white border-primary-600 font-semibold'
-                                : 'bg-white text-surface-600 border-surface-200 hover:border-primary-300'
-                            }`}
-                          >
-                            {value}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </li>
-                ))}
+            <div role="group" aria-labelledby={`${uid}-name`}>
+              <h4 id={`${uid}-name`} className="mb-3 text-sm font-semibold text-surface-900">
+                {tMock(tr, active.name)}
+              </h4>
+              <ol className="space-y-4">
+                {active.items.map((item, idx) => {
+                  const questionId = `${uid}-${item.id}`;
+                  return (
+                    <li key={item.id}>
+                      <p id={questionId} className="text-sm text-surface-800 mb-2">
+                        <span className="text-surface-500 mr-1 tabular-nums">{idx + 1}.</span>
+                        {tMock(tr, item.text)}
+                      </p>
+                      <div role="radiogroup" aria-labelledby={questionId} className={OPTION_GRID}>
+                        {LIKERT_LABELS.map((label, i) => {
+                          const value = i + 1;
+                          const chosen = answers[item.id] === value;
+                          return (
+                            <label
+                              key={value}
+                              className={`${OPTION_BOX} ${
+                                chosen
+                                  ? 'border-primary-500 bg-primary-50 text-primary-700'
+                                  : 'border-surface-200 text-surface-700 hover:bg-surface-50'
+                              }`}
+                            >
+                              {/* Secim yalniz renkle degil, dolu radyo ile de gorunur */}
+                              <input
+                                type="radio"
+                                name={questionId}
+                                value={value}
+                                checked={chosen}
+                                onChange={() => pick(item.id, value)}
+                                className="w-4 h-4 flex-shrink-0 accent-primary-500 dark:accent-primary-300"
+                              />
+                              <span className="min-w-0">
+                                <span className="font-semibold tabular-nums">{value}</span>{' '}
+                                {tMock(tr, label)}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
-            </fieldset>
+            </div>
 
-            <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-surface-100">
-              <span className="text-xs text-surface-500" aria-live="polite">
-                {answered}/{active.items.length} {tx(t, 'survey.answered', 'answered')}
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-surface-200">
+              <span className="text-xs text-surface-600" aria-live="polite">
+                {t('survey.progress', { answered, total: active.items.length })}
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={reset}
-                  className="text-xs px-2.5 py-1.5 rounded-lg border border-surface-200 text-surface-600 hover:bg-surface-50 inline-flex items-center gap-1"
+                  className="text-xs px-3 py-1.5 rounded-lg border border-surface-200 text-surface-600 hover:bg-surface-50 inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                  {tx(t, 'survey.reset', 'Reset')}
+                  {t('common.reset')}
                 </button>
                 <button
                   type="button"
@@ -203,7 +234,7 @@ export default function UxSurvey() {
                   className="text-xs px-3 py-1.5 rounded-lg bg-primary-600 text-white font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary-700 inline-flex items-center gap-1"
                 >
                   <Check className="w-3 h-3" aria-hidden="true" />
-                  {tx(t, 'survey.submit', 'Submit')}
+                  {t('survey.submit')}
                 </button>
               </div>
             </div>
@@ -212,30 +243,29 @@ export default function UxSurvey() {
               <div
                 role="status"
                 className={`mt-3 rounded-lg border px-3 py-2.5 ${
-                  meetsTarget
-                    ? 'bg-emerald-50 border-emerald-200'
-                    : 'bg-amber-50 border-amber-200'
+                  target === null
+                    ? 'bg-surface-50 border-surface-200'
+                    : meetsTarget
+                      ? 'bg-green-50 border-green-200'
+                      : 'bg-amber-50 border-amber-200'
                 }`}
               >
                 <p className="text-sm font-semibold text-surface-900">
-                  {active.shortName} {tx(t, 'survey.score', 'score')}: {score}
-                  {active.id === 'sus' ? '/100' : ''}
+                  {active.id === 'sus'
+                    ? t('survey.scoreLineMax', { name: active.shortName, score, max: SUS_MAX })
+                    : t('survey.scoreLine', { name: active.shortName, score })}
                 </p>
                 {active.benchmark !== null && target !== null && (
                   <p className="text-xs text-surface-700 mt-0.5">
-                    {tx(t, 'survey.benchmark', 'Benchmark')} {active.benchmark} ·{' '}
-                    {tx(t, 'survey.target', 'SO1.3 target (+15%)')} {target} —{' '}
-                    {meetsTarget
-                      ? tx(t, 'survey.met', 'target met in this session')
-                      : tx(t, 'survey.notMet', 'below target in this session')}
+                    {t(meetsTarget ? 'survey.benchmarkMet' : 'survey.benchmarkNotMet', {
+                      benchmark: active.benchmark,
+                      uplift,
+                      target,
+                    })}
                   </p>
                 )}
-                <p className="text-xs text-surface-500 mt-1">
-                  {tx(
-                    t,
-                    'survey.notCollected',
-                    'Session result only — not collected. Field execution is scheduled under Task 5.2.',
-                  )}
+                <p className="text-xs text-surface-600 mt-1">
+                  {t('survey.notCollected')}
                 </p>
               </div>
             )}
@@ -243,17 +273,16 @@ export default function UxSurvey() {
             {log.length > 0 && (
               <div className="mt-3">
                 <h4 className="text-xs font-semibold text-surface-700 mb-1.5">
-                  {tx(t, 'survey.log', 'Responses this session')}
+                  {t('survey.log')}
                 </h4>
                 <ul className="space-y-1">
                   {log.map((e) => (
-                    <li key={e.id} className="text-xs text-surface-600 flex justify-between gap-2">
-                      <span>
-                        {e.instrument.toUpperCase()} · {e.role}
+                    <li key={e.id} className="text-xs text-surface-600 flex flex-wrap justify-between gap-x-2">
+                      <span className="min-w-0">
+                        {shortNameOf(e.instrument)} · {t(`role.${e.role}`)}
                       </span>
                       <span className="tabular-nums">
-                        {e.score ?? '—'} ·{' '}
-                        {e.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {e.score !== null ? formatNumber(e.score) : '—'} · {formatTime(e.at)}
                       </span>
                     </li>
                   ))}
@@ -263,18 +292,23 @@ export default function UxSurvey() {
           </>
         ) : (
           <div className="rounded-lg border border-surface-200 bg-surface-50 px-3 py-3">
-            <p className="text-sm font-medium text-surface-800 flex items-center gap-1.5">
+            <p className="text-sm font-medium text-surface-800 flex flex-wrap items-center gap-x-2 gap-y-1">
               <CalendarClock className="w-4 h-4 text-surface-500" aria-hidden="true" />
-              {active.name}
+              <span className="min-w-0">{tMock(tr, active.name)}</span>
+              <span className="text-xs font-normal px-2 py-0.5 rounded-full border border-surface-300 text-surface-600">
+                {t('common.planned')}
+              </span>
             </p>
-            <p className="text-xs text-surface-600 mt-1.5">{active.plannedNote}</p>
-            <p className="text-xs text-surface-500 mt-1.5">{active.benchmarkNote}</p>
+            {active.plannedNote && (
+              <p className="text-xs text-surface-600 mt-1.5">{tMock(tr, active.plannedNote)}</p>
+            )}
+            <p className="text-xs text-surface-600 mt-1.5">{tMock(tr, active.benchmarkNote)}</p>
           </div>
         )}
       </div>
 
-      <p className="text-[11px] text-surface-400 mt-3 pt-2 border-t border-surface-100">
-        {SURVEY_MOCK_PROVENANCE.note}
+      <p className="text-xs text-surface-500 mt-4 pt-3 border-t border-surface-200">
+        {tMock(tr, SURVEY_MOCK_PROVENANCE.note)}
       </p>
     </section>
   );

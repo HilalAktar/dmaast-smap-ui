@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Play, Pause, RefreshCw } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Tooltip from './Tooltip';
 
 interface AutoRefreshProps {
@@ -13,6 +14,7 @@ export default function AutoRefresh({
   onRefresh,
   showLastUpdated = true,
 }: AutoRefreshProps) {
+  const { t, formatTime } = useLanguage();
   const [isPaused, setIsPaused] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [countdown, setCountdown] = useState(intervalMs / 1000);
@@ -51,28 +53,28 @@ export default function AutoRefresh({
     const seconds = Math.floor(diff / 1000);
     const minutes = Math.floor(seconds / 60);
 
-    if (seconds < 60) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (seconds < 60) return t('time.justNow');
+    if (minutes < 60) return t('time.minutesAgo', { n: minutes });
+    return formatTime(date);
   };
 
   return (
     <div className="flex items-center gap-2">
       {showLastUpdated && (
-        <span className="text-xs text-surface-500 hidden sm:inline">
-          Updated: {formatLastUpdated(lastUpdated)}
+        <span className="text-xs text-surface-500 hidden sm:inline whitespace-nowrap">
+          {t('refresh.updated', { time: formatLastUpdated(lastUpdated) })}
         </span>
       )}
 
       {!isPaused && (
         <div className="flex items-center gap-1 px-2 py-1 bg-surface-100 rounded text-xs text-surface-600">
           <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-          <span>{countdown}s</span>
+          <span className="whitespace-nowrap">{t('refresh.countdown', { n: countdown })}</span>
         </div>
       )}
 
       <div className="flex items-center">
-        <Tooltip content={isPaused ? 'Resume auto-refresh' : 'Pause auto-refresh'}>
+        <Tooltip content={t(isPaused ? 'refresh.resume' : 'refresh.pause')}>
           <button
             onClick={() => setIsPaused(!isPaused)}
             className={`p-2 rounded-lg transition-colors ${
@@ -80,18 +82,18 @@ export default function AutoRefresh({
                 ? 'text-amber-600 bg-amber-50 hover:bg-amber-100'
                 : 'text-surface-500 hover:bg-surface-100'
             }`}
-            aria-label={isPaused ? 'Resume auto-refresh' : 'Pause auto-refresh'}
+            aria-label={t(isPaused ? 'refresh.resume' : 'refresh.pause')}
           >
             {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
           </button>
         </Tooltip>
 
-        <Tooltip content="Refresh now">
+        <Tooltip content={t('refresh.now')}>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
             className="p-2 text-surface-500 hover:bg-surface-100 rounded-lg transition-colors disabled:opacity-50"
-            aria-label="Refresh now"
+            aria-label={t('refresh.now')}
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>

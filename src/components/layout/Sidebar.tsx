@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -8,12 +8,8 @@ import {
   ChevronDown,
   ChevronRight,
   Factory,
-  Truck,
-  Package,
   Leaf,
   Link2,
-  Play,
-  Settings,
   Target,
   Menu,
   X,
@@ -29,11 +25,12 @@ import { useCompany } from '../../contexts/CompanyContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { loadAdminConfig, isPageVisible } from '../../data/adminConfig';
 import { AccessibilityPanelContent } from '../../contexts/AccessibilityContext';
+import type { MessageKey } from '../../i18n/translate';
 import Tooltip from '../shared/Tooltip';
 
 interface ChildItem {
   to: string;
-  labelKey: string;
+  labelKey: MessageKey;
   icon: React.ReactNode;
 }
 
@@ -109,7 +106,7 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { t } = useLanguage();
-  const { role, config, hasPermission } = useRole();
+  const { role, hasPermission } = useRole();
   const { company, config: companyConfig } = useCompany();
   const { currentUser, logout } = useAuth();
   // Admin panelinin sayfa gorunurlugu — yalnizca daraltir, izinleri genisletmez
@@ -117,9 +114,50 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pageOn = (key: string) => isPageVisible(adminConfig, role, key);
   const [showAccessibility, setShowAccessibility] = useState(false);
 
+  const asideRef = useRef<HTMLElement>(null);
+
   const handleNavigate = () => {
     if (onClose) onClose();
   };
+
+  // Telefon ve tablette menu bir cekmecedir: acikken arkadaki sayfa kaymaz, odak
+  // menuye girer, Esc kapatir ve odak acan dugmeye doner. Ekran genislerse
+  // (tablet cevrilince) menu kalici hale gectigi icin cekmece kapanir.
+  useEffect(() => {
+    if (!isOpen || !onClose) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const handleWide = () => {
+      if (wide.matches) onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    wide.addEventListener('change', handleWide);
+    document.body.style.overflow = 'hidden';
+    // Hemen degil: "hareketi azalt" acikken menu bir kare daha gizli sayilir, odak bosa gider
+    const focusTimer = window.setTimeout(() => asideRef.current?.querySelector('button')?.focus(), 50);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKey);
+      wide.removeEventListener('change', handleWide);
+      document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!showAccessibility) return;
+    // capture: once bu pencere kapanir, arkadaki menu cekmecesi acik kalir
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setShowAccessibility(false);
+    };
+    window.addEventListener('keydown', handleKey, true);
+    return () => window.removeEventListener('keydown', handleKey, true);
+  }, [showAccessibility]);
 
   const roleInitials: Record<string, string> = {
     manager: 'MG',
@@ -130,24 +168,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     superuser: 'SU',
   };
 
+  // Yalniz iki ikiz: lojistik ve simulasyon bu sayfalarin icindeki sekmelerdir (PageTabs)
   const cdtChildren: ChildItem[] = [
     ...(pageOn('value-chain') ? [
-      { to: '/digital-twin/value-chain', labelKey: 'nav.valueChain', icon: <Link2 className="w-4 h-4" /> },
-    ] : []),
-    ...(hasPermission('canAccessCDTSimulations') && pageOn('value-chain-sim') ? [
-      { to: '/digital-twin/value-chain-sim', labelKey: 'nav.valueChainSim', icon: <Play className="w-4 h-4" /> },
+      { to: '/digital-twin/value-chain', labelKey: 'nav.valueChain' as const, icon: <Link2 className="w-4 h-4" /> },
     ] : []),
     ...(pageOn('manufacturing') ? [
-      { to: '/digital-twin/manufacturing', labelKey: 'nav.manufacturing', icon: <Factory className="w-4 h-4" /> },
-    ] : []),
-    ...(hasPermission('canAccessCDTSimulations') && pageOn('manufacturing-sim') ? [
-      { to: '/digital-twin/manufacturing-sim', labelKey: 'nav.manufacturingSim', icon: <Settings className="w-4 h-4" /> },
-    ] : []),
-    ...(pageOn('logistics') ? [
-      { to: '/digital-twin/logistics', labelKey: 'nav.logistics', icon: <Truck className="w-4 h-4" /> },
-    ] : []),
-    ...(pageOn('product') ? [
-      { to: '/digital-twin/product', labelKey: 'nav.product', icon: <Package className="w-4 h-4" /> },
+      { to: '/digital-twin/manufacturing', labelKey: 'nav.manufacturing' as const, icon: <Factory className="w-4 h-4" /> },
     ] : []),
   ];
 
@@ -155,16 +182,21 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-surface-900/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-ink-900/50 z-40 lg:hidden"
           onClick={onClose}
         />
       )}
+      {/* Kapaliyken invisible: klavye ve ekran okuyucu gorunmeyen menuye girmesin.
+          dvh: telefonda adres cubugu "Cikis yap" dugmesini ortmesin. */}
       <aside
+        ref={asideRef}
         className={`
-          fixed lg:sticky top-0 left-0 z-50 h-screen
-          w-64 bg-white border-r border-surface-200 flex flex-col
-          transform transition-transform duration-200 ease-in-out
-          ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+          fixed lg:sticky top-0 left-0 z-50 h-screen supports-[height:100dvh]:h-dvh
+          w-64 max-w-[85vw] flex-shrink-0 bg-white border-r border-surface-200 flex flex-col
+          transform ease-in-out lg:visible
+          ${isOpen
+            ? 'visible translate-x-0 [transition:transform_.2s]'
+            : 'invisible -translate-x-full lg:translate-x-0 [transition:transform_.2s,visibility_0s_.2s]'}
         `}
       >
         <div className="p-4 border-b border-surface-200">
@@ -177,22 +209,22 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               />
               <div className="min-w-0">
                 <h1 className="font-semibold text-surface-900">SMAP</h1>
-                <p className="text-xs text-surface-500">DMaaST Platform</p>
+                <p className="text-xs text-surface-500">{t('app.platform')}</p>
                 {/* Hangi use case icin acildigi — Işıl karari 2026-08-30 */}
                 {/* Yalnizca kisa ad — ERP adi (IFS/Clipper) gosterilmez. Isıl karari 2026-09-07 */}
                 <span
                   className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${companyConfig.accent}`}
-                  title={companyConfig.fullName}
+                  title={t('app.useCaseOf', { company: companyConfig.label })}
                 >
                   {companyConfig.label}
                 </span>
               </div>
             </div>
-            <Tooltip content="Close menu">
+            <Tooltip content={t('nav.closeMenu')}>
               <button
                 onClick={onClose}
                 className="lg:hidden p-2 text-surface-500 hover:bg-surface-100 rounded-lg"
-                aria-label="Close menu"
+                aria-label={t('nav.closeMenu')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -200,7 +232,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto overscroll-contain">
           {/* Dashboard - visible to all. Kok (/) artik dagitici, icerik burada. */}
           <NavItem
             to="/dashboard"
@@ -209,7 +241,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             onNavigate={handleNavigate}
           />
 
-          {/* Layer 2: Cognitive Digital Twins - visible to all, simulations filtered by permission */}
+          {/* Layer 2: Cognitive Digital Twins - visible to all */}
           <NavItem
             to="/digital-twin"
             icon={<Network className="w-5 h-5" />}
@@ -284,10 +316,11 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           <button
             onClick={() => setShowAccessibility(!showAccessibility)}
             className="w-full flex items-center gap-3 px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 rounded-lg transition-colors"
-            aria-label="Accessibility settings"
+            aria-label={t('a11y.title')}
+            data-testid="open-accessibility"
           >
             <Accessibility className="w-5 h-5" />
-            <span>Accessibility</span>
+            <span>{t('nav.accessibility')}</span>
           </button>
 
           {/* Kimlik + cikis — rol artik burada DEGISTIRILEMEZ, admin panelinden atanir */}
@@ -297,9 +330,9 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-surface-900 break-words">
-                {currentUser?.displayName ?? config.label}
+                {currentUser?.displayName ?? t(`role.${role}`)}
               </p>
-              <p className="text-xs text-surface-500 break-words">{config.label}</p>
+              <p className="text-xs text-surface-500 break-words">{t(`role.${role}`)}</p>
             </div>
           </div>
 
@@ -308,24 +341,24 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
             className="w-full flex items-center gap-3 px-3 py-2 text-sm text-surface-600 hover:bg-surface-100 rounded-lg transition-colors"
           >
             <LogOut className="w-5 h-5" />
-            <span>Sign out</span>
+            <span>{t('nav.signOut')}</span>
           </button>
         </div>
       </aside>
 
       {showAccessibility && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-surface-900/50 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-900/50 backdrop-blur-sm p-4"
           onClick={(e) => { if (e.target === e.currentTarget) setShowAccessibility(false); }}
         >
-          <div className="relative max-w-md w-full max-h-[90vh] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden">
+          <div className="relative max-w-md w-full max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-surface-200 flex-shrink-0">
-              <h3 className="text-lg font-semibold text-surface-900">Accessibility Settings</h3>
-              <Tooltip content="Close">
+              <h3 className="text-lg font-semibold text-surface-900">{t('a11y.title')}</h3>
+              <Tooltip content={t('common.close')} position="bottom">
                 <button
                   onClick={() => setShowAccessibility(false)}
                   className="p-1.5 text-surface-400 hover:text-surface-600 hover:bg-surface-100 rounded-lg transition-colors"
-                  aria-label="Close accessibility settings"
+                  aria-label={t('a11y.close')}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -342,12 +375,13 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 }
 
 export function MobileMenuButton({ onClick }: { onClick: () => void }) {
+  const { t } = useLanguage();
   return (
-    <Tooltip content="Open menu">
+    <Tooltip content={t('nav.openMenu')}>
       <button
         onClick={onClick}
         className="lg:hidden p-2 text-surface-500 hover:bg-surface-100 rounded-lg"
-        aria-label="Open menu"
+        aria-label={t('nav.openMenu')}
       >
         <Menu className="w-6 h-6" />
       </button>

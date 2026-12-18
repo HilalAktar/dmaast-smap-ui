@@ -634,3 +634,21 @@
 @media(max-width:900px){
 .vcdt .ph-tab{min-height:80vh}
 }
+
+/* ── SMAP icinde: Value Chain DT sayfasinin "Simulation" sekmesi ──────────────
+   Ikiz artik tam sayfa degil, SMAP basligi ve sekme cubugunun altinda durur:
+   100vh yerine kalan yuksekligi doldurur (en az 36rem). */
+.vcsim-section .vcdt,
+.vcsim-section .vcdt .app{min-height:max(36rem,calc(100vh - 13rem))}
+@supports (height:100dvh){
+  .vcsim-section .vcdt,
+  .vcsim-section .vcdt .app{min-height:max(36rem,calc(100dvh - 13rem))}
+}
+/* Dar ekranda gorunum sekmeleri sigmazsa yana kayar, sayfayi genisletmez */
+.vcdt .view-tabs{overflow-x:auto;scrollbar-width:thin}
+.vcdt .view-tab{flex-shrink:0;white-space:nowrap}
+/* Alcak ekran: kontrol paneli yarim ekranla sinirlanmaz, dugme seridi akisa girer */
+@media (max-width:900px) and (max-height:600px){
+  .vcdt .sidebar{max-height:none}
+  .vcdt .sidebar-actions{position:static}
+}

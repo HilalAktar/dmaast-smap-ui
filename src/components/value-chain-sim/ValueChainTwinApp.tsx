@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 import './styles/vcdt.css';
+import { useAccessibility } from '../../contexts/AccessibilityContext';
 import { LAYERS, initShocks, type LayerKey } from './constants/layers';
 import KpiCard from './KpiCard';
 import LayerSection from './LayerSection';
@@ -85,9 +86,16 @@ export default function ValueChainTwinApp() {
   const [bomExpanded, setBomExpanded] = useState(false);
   const [sessionId, setSessionId] = useState(() => newSessionId());
 
-  // Light / dark theme (component-local; default light).
-  const [theme, setTheme] = useState<ThemeName>('light');
-  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
+  // Light / dark theme. SMAP'in temasini izler (Erisilebilirlik paneli: Acik / Koyu / Sistem);
+  // ikizin kendi dugmesi yalniz bu ekran icin ustune yazar, SMAP temasi degisince sifirlanir.
+  const { isDark } = useAccessibility();
+  const [themeOverride, setThemeOverride] = useState<ThemeName | null>(null);
+  const theme: ThemeName = themeOverride ?? (isDark ? 'dark' : 'light');
+  useEffect(() => setThemeOverride(null), [isDark]);
+  const toggleTheme = useCallback(
+    () => setThemeOverride(theme === 'dark' ? 'light' : 'dark'),
+    [theme],
+  );
 
   // Collapse the left control panel toward the left for more dashboard space.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);

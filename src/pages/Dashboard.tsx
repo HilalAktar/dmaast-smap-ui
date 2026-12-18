@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LineChart,
   Line,
@@ -14,12 +14,13 @@ import {
 import { Activity, TrendingUp, AlertTriangle, Clock } from 'lucide-react';
 import Header from '../components/layout/Header';
 import FilterBar from '../components/shared/FilterBar';
+import CardGrid, { SplitGrid } from '../components/shared/CardGrid';
 import KpiCard from '../components/shared/KpiCard';
 import AlertCard from '../components/shared/AlertCard';
 import { TaskListWidget } from '../components/shared/HITLValidation';
 import { productionTrendData, hitlValidationTasks } from '../data/mockData';
 import { getWidgetKpis } from '../data/pageLayouts';
-import { tKpiLabel, tUnit } from '../i18n/dataLabels';
+import { formatQuantity, tAlertMessage, tAlertTitle, tKpiLabel } from '../i18n/dataLabels';
 import { getCompanyAlerts } from '../data/alerts';
 import { useCompany } from '../contexts/CompanyContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -27,6 +28,7 @@ import { useRole } from '../contexts/RoleContext';
 import { useToast } from '../contexts/ToastContext';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import { usePageLayout } from '../hooks/usePageLayout';
+import { useChartTheme } from '../theme/chartTheme';
 
 
 const WIDGET_SIZES: Record<string, 'small' | 'medium' | 'large'> = {
@@ -44,8 +46,10 @@ interface DashboardWidget {
 }
 
 export default function Dashboard() {
-  const { t } = useLanguage();
-  const { config } = useRole();
+  const chart = useChartTheme();
+  const tr = useLanguage();
+  const { t, formatValue } = tr;
+  const { role } = useRole();
   const { showToast } = useToast();
   const { settings: a11y } = useAccessibility();
   const location = useLocation();
@@ -57,10 +61,10 @@ export default function Dashboard() {
 
   useEffect(() => {
     if ((location.state as { accessDenied?: boolean })?.accessDenied) {
-      showToast('warning', 'Access Denied', 'You do not have permission to access this page.');
+      showToast('warning', t('toast.accessDenied'), t('toast.accessDeniedBody'));
       navigate('/', { replace: true, state: {} });
     }
-  }, [location.state, showToast, navigate]);
+  }, [location.state, showToast, navigate, t]);
 
   const [hitlTasks, setHitlTasks] = useState(hitlValidationTasks);
   const handleHitlApprove = useCallback((id: string) => {
@@ -77,7 +81,7 @@ export default function Dashboard() {
     const shown = sessionStorage.getItem(shownKey);
     if (!shown && criticalAlerts.length > 0) {
       criticalAlerts.forEach(alert => {
-        showToast('error', alert.title, alert.message);
+        showToast('error', tAlertTitle(tr, alert), tAlertMessage(tr, alert));
       });
       sessionStorage.setItem(shownKey, 'true');
     }
@@ -116,23 +120,19 @@ export default function Dashboard() {
    *    Isil ekranda gordu: Alert Center 2 uyari listelerken kutu 0 gosteriyordu.
    *    Sayi dogruydu, AD yanlisti. Yeni ceviri uydurulmadi — anahtar 6 dilde zaten var.
    *
-   * 2) KPI kutulari artik KATALOG adini kullanir (`kpi.label`) — yani hemen
-   *    altlarindaki KpiCard ne yaziyorsa kutuda da o yazar. Onceki halde kismi
+   * 2) KPI kutulari hemen altlarindaki KpiCard ile AYNI adi kullanir: ikisi de
+   *    `tKpiLabel` uzerinden `dkpi.<id>` anahtarina bakar. Onceki halde kismi
    *    bir ceviri haritasi vardi: throughput kutusu "Daily Throughput" derken
-   *    alttaki kart "Production Throughput" diyordu (ayni sayi, iki isim), ve
-   *    lead-time haritada olmadigi icin zaten katalog adina dusuyordu.
-   *    BEDELI KAYDA GECTI: `dashboard.kpi.throughput` / `.defectRate` cevirileri
-   *    artik cagrilmiyor; KPI adlari 6 dile cevrilene kadar (ayri is kalemi)
-   *    bu kutular Ingilizce kalir — kartlar zaten Ingilizce oldugu icin sayfa
-   *    kendi icinde TUTARLI olur. Anahtarlar silinmedi, ceviri isi gelince kullanilir.
+   *    alttaki kart "Production Throughput" diyordu (ayni sayi, iki isim).
+   *    KPI adlari artik yedi dilde cevrili; eski `dashboard.kpi.*` anahtarlari kalkti.
    */
   const quickStats = [
     { label: t('alerts.filter.critical'), value: String(criticalAlerts.length), icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-50' },
     ...quickStatKpis.map((kpi) => {
       const style = QUICK_STAT_STYLES[kpi.id] ?? { icon: Activity, color: 'text-primary-500', bg: 'bg-primary-50' };
       return {
-        label: tKpiLabel(t, kpi),
-        value: `${kpi.value.toLocaleString()}${kpi.unit === '%' ? '%' : ` ${tUnit(t, kpi.unit)}`}`,
+        label: tKpiLabel(tr, kpi),
+        value: formatQuantity(tr, kpi.value, kpi.unit),
         icon: style.icon,
         color: style.color,
         bg: style.bg,
@@ -140,27 +140,29 @@ export default function Dashboard() {
     }),
   ];
 
+  const trendData = productionTrendData.map((d) => ({ ...d, date: t(`day.${d.date}`) }));
+
   const renderWidget = (widgetId: string) => {
     switch (widgetId) {
       case 'quick-stats':
         return (
           <div>
             <div className="flex items-center justify-between mb-3 relative">
-              <h3 className="font-semibold text-surface-900">Quick Stats</h3>
+              <h3 className="font-semibold text-surface-900">{t('dashboard.quickStats')}</h3>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={quickStats.length} variant="compact">
               {quickStats.map((stat) => (
-                <div key={stat.label} className={`${stat.bg} rounded-xl p-3 lg:p-4 flex items-center gap-3 lg:gap-4`}>
+                <div key={stat.label} className={`${stat.bg} rounded-xl p-3 lg:p-4 flex flex-col items-start sm:flex-row sm:items-center gap-2 sm:gap-3 lg:gap-4`}>
                   <div className="p-2 lg:p-3 rounded-lg bg-white shadow-sm">
                     <stat.icon className={`w-5 h-5 lg:w-6 lg:h-6 ${stat.color}`} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs lg:text-sm text-surface-600 truncate">{stat.label}</p>
-                    <p className="text-lg lg:text-2xl font-semibold text-surface-900">{stat.value}</p>
+                    <p className="text-xs lg:text-sm text-surface-600 leading-tight">{stat.label}</p>
+                    <p className="text-base sm:text-lg lg:text-2xl font-semibold text-surface-900">{stat.value}</p>
                   </div>
                 </div>
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
@@ -168,29 +170,30 @@ export default function Dashboard() {
         return (
           <div>
             <div className="flex items-center justify-between mb-3 relative">
-              <h3 className="font-semibold text-surface-900">Primary KPIs</h3>
+              <h3 className="font-semibold text-surface-900">{t('dashboard.primaryKpis')}</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={isLite ? 4 : Math.max(4, primaryKpis.length)}>
               {primaryKpis.slice(0, isLite ? 4 : primaryKpis.length).map((kpi) => (
                 <KpiCard key={kpi.id} kpi={kpi} />
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
       case 'production-trend':
         return (
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden">
+          <div className="min-w-0 bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden">
             <div className="flex items-center justify-between mb-4 relative">
-              <h3 className="font-semibold text-surface-900">Production Trend</h3>
+              <h3 className="font-semibold text-surface-900">{t('dashboard.productionTrend')}</h3>
             </div>
-            <div className="h-64 lg:h-72 overflow-hidden">
+            <div className="h-64 lg:h-72 2xl:h-96 overflow-hidden">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={productionTrendData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12 }} stroke="#737373" />
-                  <YAxis tick={{ fontSize: 12 }} stroke="#737373" width={50} />
+                <LineChart data={trendData} margin={{ top: 10, right: 24, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                  <XAxis dataKey="date" tick={{ fontSize: 12 }} stroke={chart.axis} />
+                  <YAxis tick={{ fontSize: 12 }} stroke={chart.axis} width={50} tickFormatter={formatValue} />
                   <Tooltip
+                    formatter={formatValue}
                     contentStyle={{
                       backgroundColor: 'white',
                       border: '1px solid #e5e5e5',
@@ -202,17 +205,17 @@ export default function Dashboard() {
                   <Line
                     type="monotone"
                     dataKey="actual"
-                    stroke="#0066b3"
+                    stroke={chart.primary}
                     strokeWidth={2.5}
-                    dot={{ fill: '#0066b3', r: 4, strokeWidth: 0 }}
-                    name="Actual"
+                    dot={{ fill: chart.primary, r: 4, strokeWidth: 0 }}
+                    name={t('dt.actual')}
                   >
-                    <LabelList dataKey="actual" position="top" fontSize={10} fill="#0066b3" offset={8} />
+                    <LabelList dataKey="actual" position="top" formatter={formatValue} fontSize={10} fill={chart.primary} offset={8} />
                   </Line>
                   <Line
                     type="monotone"
                     dataKey="target"
-                    stroke="#737373"
+                    stroke={chart.reference}
                     strokeWidth={2}
                     strokeDasharray="5 5"
                     dot={(props: Record<string, unknown>) => {
@@ -224,12 +227,12 @@ export default function Dashboard() {
                           y={(cy as number) - 3}
                           width={6}
                           height={6}
-                          fill="#737373"
+                          fill={chart.reference}
                           transform={`rotate(45, ${cx}, ${cy})`}
                         />
                       );
                     }}
-                    name="Target"
+                    name={t('dt.target')}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -239,13 +242,13 @@ export default function Dashboard() {
 
       case 'alerts':
         return (
-          <div className="bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden flex flex-col max-h-96">
+          <div className="bg-white rounded-xl shadow-card p-4 lg:p-5 overflow-hidden flex flex-col lg:max-h-96 2xl:max-h-[32rem]">
             <div className="flex items-center justify-between mb-4 flex-shrink-0 relative">
               <h3 className="font-semibold text-surface-900">{t('dashboard.alerts')}</h3>
               <div className="flex items-center gap-2">
-                <a href="/alerts" className="text-sm text-primary-600 hover:text-primary-700">
-                  {t('dashboard.viewAll')}
-                </a>
+                <Link to="/alerts" className="py-1 text-sm text-primary-600 hover:text-primary-700">
+                  {t('common.viewAll')}
+                </Link>
               </div>
             </div>
             <div className="space-y-3 overflow-y-auto flex-1 min-h-0">
@@ -269,13 +272,13 @@ export default function Dashboard() {
         return (
           <div>
             <div className="flex items-center justify-between mb-3 relative">
-              <h3 className="font-semibold text-surface-900">Secondary KPIs</h3>
+              <h3 className="font-semibold text-surface-900">{t('dashboard.secondaryKpis')}</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <CardGrid columns={Math.max(4, secondaryKpis.length)}>
               {secondaryKpis.map((kpi) => (
                 <KpiCard key={kpi.id} kpi={kpi} />
               ))}
-            </div>
+            </CardGrid>
           </div>
         );
 
@@ -312,24 +315,24 @@ export default function Dashboard() {
 
           if (isFirstLarge && !isSecondLarge) {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`}>
                 {renderWidget(widget.id)}
                 {renderWidget(nextWidget.id)}
-              </div>
+              </SplitGrid>
             );
           } else if (!isFirstLarge && isSecondLarge) {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`}>
                 {renderWidget(nextWidget.id)}
                 {renderWidget(widget.id)}
-              </div>
+              </SplitGrid>
             );
           } else {
             elements.push(
-              <div key={`grid-${widget.id}-${nextWidget.id}`} className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+              <SplitGrid key={`grid-${widget.id}-${nextWidget.id}`} even>
                 {renderWidget(widget.id)}
                 {renderWidget(nextWidget.id)}
-              </div>
+              </SplitGrid>
             );
           }
           i += 2;
@@ -359,9 +362,9 @@ export default function Dashboard() {
 
       <div className="mx-4 lg:mx-6 mt-4 px-4 py-3 bg-primary-50 border border-primary-200 rounded-lg flex items-center justify-between">
         <p className="text-sm text-primary-800">
-          <span className="font-semibold">Viewing as: {config.label}</span>
+          <span className="font-semibold">{t('dashboard.viewingAs', { role: t(`role.${role}`) })}</span>
           <span className="mx-1.5 text-primary-400">-</span>
-          <span className="text-primary-600">{config.description}</span>
+          <span className="text-primary-600">{t(`role.${role}.desc`)}</span>
         </p>
       </div>
 
